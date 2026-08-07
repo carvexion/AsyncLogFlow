@@ -129,8 +129,9 @@ XML example:
 
 ## Test data
 - `test_logs/test_logs.csv` - CSV parser
-- test_logs/
-- test_logs/`test_logs_array.json` - JSON parser
+- `test_logs/test_logs.log` - LOG parser
+- `test_logs/test_logs_array.json` - JSON parser
+- `test_logs/test_logs.xml` - XML parser
 
 ## Author
 Zerocodist
