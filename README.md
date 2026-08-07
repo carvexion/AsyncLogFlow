@@ -1,0 +1,73 @@
+<p align="center">
+<img src="frontend/image/logo copy.png" width="200">
+</p>
+
+![Qt](https://img.shields.io/badge/Qt-6.11-brightgreen)
+![C++](https://img.shields.io/badge/C++-17-blue)
+![SQLite](https://img.shields.io/badge/SQLite-3-lightgrey)
+
+# Async Log Analyzer
+Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for parsing, analyzing and managing log files from different sources.
+---
+
+## Features
+- Parse TXT, LOG, JSON, and XML files
+- SQLite database storage
+- Batch database insertion
+- Pagination
+- Search and filtering
+- CSV export
+- Multithreaded processing
+- Modern Qt Quick (QML) interface
+- Animated shader background
+---
+
+## Technologies
+- C++17
+- Qt 6
+- Qt Quick / QML
+- SQLite
+- CMake
+- Qt Test
+---
+
+## Architecture
+```
+Frontend (QML)
+      |
+AppController
+      |
+    Worker
+      |
+LogProcessor
+      |
+Database + Parsers
+```
+---
+
+## Screenshots
+
+## Splash Screen
+
+
+## Pagination
+
+
+## Export
+
+---
+
+## Build
+```bash
+git clone https://github.com/Zerocodist/AsyncLogAnalyzer.git
+cd AsyncLogAnalyzer
+mkdir build
+cd build
+cmake ..
+cmake --build .
+```
+---
+## Author
+Zerocodist
+Qt / C++ Developer
+
