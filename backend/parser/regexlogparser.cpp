@@ -54,7 +54,7 @@ LogEntry RegexLogParser::parseLine(const QString &line) const
     LogEntry entry;
 
     static const QRegularExpression regex(
-    R"(^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\s(INFO|ERROR|WARN)\s(.+)$)");
+    R"(^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\s(INFO|ERROR|WARNING)\s(.+)$)");
 
     QRegularExpressionMatch match = regex.match(line);
 

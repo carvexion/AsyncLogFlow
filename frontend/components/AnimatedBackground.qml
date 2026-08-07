@@ -20,7 +20,7 @@ ShaderEffect
 
         onTriggered:
         {
-            effect.time = (elapsedTime + elapsedTime + effect.speed) % effect.wrapPeriod
+            effect.time = (effect.time + elapsedTime * effect.speed) % effect.wrapPeriod
         }
     }
 

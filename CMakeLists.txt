@@ -16,7 +16,7 @@ find_package(Qt6 REQUIRED COMPONENTS
     ShaderTools
 )
 
-qt_standard_project_setup(REQUIRES 6.10)
+qt_standard_project_setup(REQUIRES 6.11)
 
 qt_add_library(AsyncLogAnalyzerCore STATIC
    backend/database/database.h
@@ -59,8 +59,8 @@ qt_add_executable(AsyncLogAnalyzerApp
 )
 
 qt6_add_shaders(AsyncLogAnalyzerApp "my_liqui_shader"
-    PREFIX "/local_shaders"
-
+    PREFIX
+        "/local_shaders"
     BASE
         "frontend/shaders"
     FILES
