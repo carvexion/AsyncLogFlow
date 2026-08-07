@@ -11,7 +11,7 @@ Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for par
 ---
 
 ## Features
-- Parse TXT, LOG, JSON, and XML files
+- Parse CSV, LOG (regex- based), JSON, and XML files
 - SQLite database storage
 - Batch database insertion
 - Pagination
@@ -70,31 +70,67 @@ cmake --build .
 ---
 
 ## Supported Log Format
-TXT / LOG example
-```text
+CSV example:
+\```csv
 timestamp,level,message
 2026-08-05T10:15:30,INFO,Application started
 2026-07-06T12:13:40,WARNING,File not found
-2026-09-08T06:14:50,ERROR, Database connection failed
-```
-JSON example:
+2026-09-08T06:14:50,ERROR,Database connection failed
+\```
 
-```json
+LOG example
+\```text
+2026-08-05T10:15:30 INFO Application started
+2026-07-06T12:13:40 WARN File not found
+2026-09-08T06:14:50 ERROR Database connection failed
+\```
+
+JSON example(single entry):
+\```json
 {
-"timestamp": "2026-08-05T10:15:30",
-"level": "INFO",
-"message": "Application started"
+  "timestamp": "2026-08-05T10:15:30",
+  "level": "INFO",
+  "message": "Application started"
 }
-```
+\```
+
+JSON example(multiple entries):
+\```json
+[
+  {
+    "timestamp": "2026-08-05T10:15:30",
+    "level": "INFO",
+    "message": "Application started"
+  },
+  {
+    "timestamp": "2026-07-06T12:13:40",
+    "level": "WARNING",
+    "message": "File not found"
+  }
+]
+\```
+
 XML example:
 
-```xml
-<log>
-      <timestamp>2026-08-05T10:12:20</timestamp>
-      <level>INFO</level>
-      <message>Application started</message>
-</log>
-```
+\```xml
+<logs>
+      <log>
+            <timestamp>2026-08-05T10:12:20</timestamp>
+            <level>INFO</level>
+            <message>Application started</message>
+      </log>
+      <log>
+            <timestamp>2026-08-05T10:15:30</timestamp>
+            <level>WARNING</level>
+            <message>File not found</message>
+      </log>
+</logs>
+\```
+
+## Test data
+- test_logs/
+- test_logs/
+- test_logs/
 
 ## Author
 Zerocodist
