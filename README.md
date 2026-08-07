@@ -48,13 +48,13 @@ Database + Parsers
 ## Screenshots
 ### Splash Screen
 <p>
-<img src="assets/screenshots/splashScreen.png" width="400">   
+<img src="assets/screenshots/splashScreen.png" width="500">   
 </p>
 ---
 
 ## Gif
 <p>
-<img src="assets/gif/demo.gif" width="200">
+<img src="assets/gif/demo.gif" width="500">
 </p>
 ---
       
