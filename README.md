@@ -69,8 +69,8 @@ cmake --build .
 ---
 
 ## Author
-- Zerocodist
-- Qt / C++ Developer
+Zerocodist
+Qt / C++ Developer
 ---
 
 
