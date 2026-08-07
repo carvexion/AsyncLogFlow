@@ -48,7 +48,7 @@ Database + Parsers
 ## Screenshots
 ### Splash Screen
 <p>
-<img src="assets/screenshots/splashScreen.png" width="200">   
+<img src="assets/screenshots/splashScreen.png" width="400">   
 </p>
 ---
 
