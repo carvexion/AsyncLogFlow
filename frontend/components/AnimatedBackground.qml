@@ -10,6 +10,8 @@ ShaderEffect
 
     property real speed: 0.0001
 
+    property real wrapPeriod: 1000.0
+
     property bool exiting: effect.Window.window && effect.Window.window.exitConfirmed
 
     FrameAnimation
@@ -18,7 +20,7 @@ ShaderEffect
 
         onTriggered:
         {
-            effect.time += elapsedTime * 0.0001
+            effect.time = (elapsedTime + elapsedTime + effect.speed) % effect.wrapPeriod
         }
     }
 
