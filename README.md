@@ -70,7 +70,7 @@ cmake --build .
 
 ## Author
 **Zerocodist**
-Qt / C++ Developer
+ Qt / C++ Developer
 ---
 
 
