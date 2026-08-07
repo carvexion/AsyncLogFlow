@@ -71,31 +71,31 @@ cmake --build .
 
 ## Supported Log Format
 CSV example:
-\```csv
+```csv
 timestamp,level,message
 2026-08-05T10:15:30,INFO,Application started
 2026-07-06T12:13:40,WARNING,File not found
 2026-09-08T06:14:50,ERROR,Database connection failed
-\```
+```
 
 LOG example
-\```text
+```text
 2026-08-05T10:15:30 INFO Application started
 2026-07-06T12:13:40 WARN File not found
 2026-09-08T06:14:50 ERROR Database connection failed
-\```
+```
 
 JSON example(single entry):
-\```json
+```json
 {
   "timestamp": "2026-08-05T10:15:30",
   "level": "INFO",
   "message": "Application started"
 }
-\```
+```
 
 JSON example(multiple entries):
-\```json
+```json
 [
   {
     "timestamp": "2026-08-05T10:15:30",
@@ -108,11 +108,11 @@ JSON example(multiple entries):
     "message": "File not found"
   }
 ]
-\```
+```
 
 XML example:
 
-\```xml
+```xml
 <logs>
       <log>
             <timestamp>2026-08-05T10:12:20</timestamp>
@@ -125,7 +125,7 @@ XML example:
             <message>File not found</message>
       </log>
 </logs>
-\```
+```
 
 ## Test data
 - test_logs/
