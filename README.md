@@ -1,5 +1,5 @@
 <p align="center">
-<img src="images/frontend/images/logo.icns" width="200">
+<img src="images/frontend/image/logo.png" width="200">
 </p>
 
 ![Qt](https://img.sheilds.io/badge/Qt-6.11-green)
