@@ -81,8 +81,8 @@ JSON example:
 
 ```json
 {
-"timestamp": "2026-08-05T10:15:30"
-"level": "INFO"
+"timestamp": "2026-08-05T10:15:30",
+"level": "INFO",
 "message": "Application started"
 }
 ```
