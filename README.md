@@ -46,17 +46,18 @@ Database + Parsers
 ---
 
 ## Screenshots
-
-## Splash Screen
-
-
-## Pagination
-
-
-## Export
-
+### Splash Screen
+<p>
+<img src="assets/screenshots/splashScreen.png" width="200">   
+</p>
 ---
 
+## Gif
+<p>
+<gif src="assets/gif/demo.gif" width="200">
+</p>
+---
+      
 ## Build
 ```bash
 git clone https://github.com/Zerocodist/AsyncLogAnalyzer.git
@@ -67,6 +68,7 @@ cmake ..
 cmake --build .
 ```
 ---
+
 ## Author
 Zerocodist
 Qt / C++ Developer
