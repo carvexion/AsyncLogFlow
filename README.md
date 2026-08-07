@@ -132,6 +132,21 @@ XML example:
 - `test_logs/test_logs.log` - LOG parser
 - `test_logs/test_logs_array.json` - JSON parser
 - `test_logs/test_logs.xml` - XML parser
+---
+
+## Project tests
+This directory contains project rests.
+
+Currently, testing functionality is under development and will be expanded in future updates.
+
+Planned:
+- Unit test for log parsers
+- Database tests
+- Model and controller tests
+- Integration testing
+
+More tests will be added soon.
+---
 
 ## Author
 Zerocodist
