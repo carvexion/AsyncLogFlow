@@ -128,9 +128,9 @@ XML example:
 ```
 
 ## Test data
+- `test_logs/test_logs.csv` - CSV parser
 - test_logs/
-- test_logs/
-- test_logs/
+- test_logs/`test_logs_array.json` - JSON parser
 
 ## Author
 Zerocodist
