@@ -69,6 +69,33 @@ cmake --build .
 ```
 ---
 
+## Supported Log Format
+TXT / LOG example
+```text
+timestamp,level,message
+2026-08-05T10:15:30,INFO,Application started
+2026-07-06T12:13:40,WARNING,File not found
+2026-09-08T06:14:50,ERROR, Database connection failed
+```
+JSON example:
+
+```json
+{
+"timestamp": "2026-08-05T10:15:30"
+"level": "INFO"
+"message": "Application started"
+}
+```
+XML example:
+
+```xml
+<log>
+      <timestamp>2026-08-05T10:12:20</timestamp>
+      <level>INFO</level>
+      <message>Application started</message>
+</log>
+```
+
 ## Author
 Zerocodist
 Qt / C++ Developer
