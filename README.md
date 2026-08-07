@@ -1,5 +1,5 @@
 <p align="center">
-<img src="frontend/image/logo.png" width="200">
+<img src="frontend/image/logo.png">
 </p>
 
 ![Qt](https://img.shields.io/badge/Qt-6.11-green)
@@ -69,8 +69,8 @@ cmake --build .
 ---
 
 ## Author
-**Zerocodist**
-Qt / C++ Developer
+- Zerocodist
+- Qt / C++ Developer
 ---
 
 
