@@ -1,5 +1,5 @@
 <p align="center">
-<img src="frontend/image/logo copy.png">
+<img src="frontend/image/logo copy.png" width="200">
 </p>
 
 ![Qt](https://img.shields.io/badge/Qt-6.11-green)
