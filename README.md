@@ -54,7 +54,7 @@ Database + Parsers
 
 ## Gif
 <p>
-<img src="assets/gif/demo.gif" width="500">
+<img src="assets/gif/demo.gif" width="600">
 </p>
 ---
       
