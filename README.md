@@ -149,6 +149,6 @@ More tests will be added soon.
 ---
 
 ## Author
-Zerocodist
+Carvexion++
 Qt / C++ Developer
 
