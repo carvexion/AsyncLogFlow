@@ -2,267 +2,129 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Effects
-import AsyncLogAnalyzer
+import AsyncLogFlow 1.0
+import QtCore
 
 Item {
-    id: root
+    id: main
 
-    focus: true
+    property bool hideElements: infoPopup.visible
+    property bool musicMuted: false
+    signal changeScreen()
 
-    signal startClicked()
-
-    property int titleMargin: 100
-
-    property int subTitleMargin: 200
-
-    property int fadeDuration: 2000
-
-    property int subTitleDelay: 300
-
-    property int buttonMargin: 620
-
-    property int buttonDelay: 600
-
-    property int titleStartMargin: 80
-
-    property int titleEndMargin: 100
-
-    property int subTitleStartMargin: 180
-
-    property int subTitleEndMargin: 200
-
-    property int buttonStartMargin: 600
-
-    property int buttonEndMargin: 620
-
-    AnimatedBackground
+    Settings
     {
-        id: splashBackground
+        category: "audio"
+        property alias musicMuted: main.musicMuted
     }
 
-    Label
+    Item
     {
-        id: title
+        id: backgroundContent
+        anchors.fill: parent
 
-        text: "Async Log Analyzer"
-
-        font.pixelSize: 40
-        font.weight: Font.DemiBold
-
-        color: "#F3F4F6"
-
-        opacity: 0
-
-        anchors.top: parent.top
-
-        anchors.topMargin: root.titleMargin
-
-        anchors.horizontalCenter: parent.horizontalCenter
-
-        font.letterSpacing: 2
-
-        font.capitalization: Font.AllUppercase
-    }
-
-    SequentialAnimation
-    {
-        running: true
-
-        ParallelAnimation
+        AnimatedBackground
         {
-            NumberAnimation
-            {
-                target: title
-                property: "opacity"
-
-                from: 0
-                to: 1
-
-                duration: root.fadeDuration
-
-                easing.type: Easing.OutCubic
-            }
-
-            NumberAnimation
-            {
-                target: title
-                property: "anchors.topMargin"
-
-                from: root.titleStartMargin
-                to: root.titleEndMargin
-
-                duration: root.fadeDuration
-
-                easing.type: Easing.OutCubic
-            }
-        }
-    }
-
-    Label
-    {
-        id: logTitle
-
-        text: "Asynchronous Log Analysis Tool"
-
-        opacity: 0
-
-        color: "#aaaaaa"
-
-        anchors.horizontalCenter: parent.horizontalCenter
-
-        anchors.top: parent.top
-
-        anchors.topMargin: root.subTitleMargin
-
-        font.pixelSize: 18
-    }
-
-    SequentialAnimation
-    {
-        running: true
-
-        PauseAnimation
-        {
-            duration: root.subTitleDelay
+            id: animatedBackground
+            anchors.fill: parent
+            z: 0
         }
 
-        ParallelAnimation
+        Column
         {
-            NumberAnimation
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: 100
+            spacing: 25
+            visible: hideElements ? 0 : 1
+            z: 1
+
+            Logo
             {
-                target: logTitle
-                property: "opacity"
-
-                from: 0
-                to: 1
-
-                duration: root.fadeDuration
-
-                easing.type: Easing.OutCubic
+                id: logo
+                anchors.horizontalCenter: parent.horizontalCenter
             }
 
-            NumberAnimation
+            Description
             {
-                target: logTitle
-                property: "anchors.topMargin"
-
-                from: root.subTitleStartMargin
-                to: root.subTitleEndMargin
-
-                duration: root.fadeDuration
-
-                easing.type: Easing.OutCubic
-            }
-        }
-    }
-
-    ActionButton
-    {
-        id: startButton
-
-        opacity: 0
-
-        anchors.horizontalCenter: parent.horizontalCenter
-
-        anchors.top: parent.top
-
-        anchors.topMargin: root.buttonMargin
-
-        buttonText: "Start"
-
-        onClicked:
-        {
-            root.startClicked()
-        }
-    }
-
-    SequentialAnimation
-    {
-        running: true
-
-        PauseAnimation
-        {
-            duration: root.buttonDelay
-        }
-
-        ParallelAnimation
-        {
-            NumberAnimation
-            {
-                target: startButton
-                property: "opacity"
-
-                from: 0
-                to: 1
-
-                duration: root.fadeDuration
-
-                easing.type: Easing.OutCubic
+                id: description
+                anchors.horizontalCenter: parent.horizontalCenter
             }
 
-            NumberAnimation
+            Item
             {
-                target: startButton
-                property: "anchors.topMargin"
-
-                from: root.buttonStartMargin
-                to: root.buttonEndMargin
-
-                duration: root.fadeDuration
-
-                easing.type: Easing.OutCubic
+                height: 25
+                width: 1
             }
-        }
-    }
 
-
-    RowLayout
-    {
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 30
-
-        Label
-        {
-            text: "Developed by -> @zerocodist"
-
-            color: mouse.containsMouse ? "#FFFFFF" : "#AAAAAA"
-            scale: mouse.containsMouse ? 1.05 : 1.0
-
-            Behavior on color
+            Column
             {
-                ColorAnimation
+                spacing: 20
+                anchors.horizontalCenter: parent.horizontalCenter
+                StartButton
                 {
-                    duration: 180
+                    id: pixelButton
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    z: 1
+                    onClicked:
+                    {
+                        music.fadeOut()
+                        main.changeScreen()
+                    }
                 }
-            }
 
-            Behavior on scale
-            {
-                NumberAnimation
+                PixelButtonSplash
                 {
-                    duration: 180
-                }
-            }
-
-            MouseArea
-            {
-                id: mouse
-
-                anchors.fill: parent
-
-                cursorShape: Qt.PointingHandCursor
-
-                hoverEnabled: true
-
-                onClicked:
-                {
-                    Qt.openUrlExternally(
-                               Qt.url("https://t.me/zerocodist")
-                    )
+                    id: infoButton
+                    buttonText: "About App"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    onClicked: infoPopup.isOpened = true
                 }
             }
         }
 
+        PixelBordersSplash
+        {
+            anchors.fill: parent
+            z: 1
+        }
+        PixelLinesShader
+        {
+            anchors.fill: parent
+            z: 0
+        }
+    }
+
+    Blur
+    {
+        id: blur
+        anchors.fill: parent
+        sourceItem: backgroundContent
+        visible: main.hideElements
+        z: 1
+    }
+
+    InfoPopup
+    {
+        id: infoPopup
+        anchors.centerIn: parent
+        z: 2
+    }
+
+    AmbientMusic
+    {
+        id: music
+        muted: main.musicMuted
+    }
+
+    MuteButton
+    {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 30
+        muted: main.musicMuted
+        onToggled: main.musicMuted = !main.musicMuted
+        z: 3
     }
 }
+

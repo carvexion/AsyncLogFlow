@@ -3,123 +3,163 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QTextStream>
+#include <QIODevice>
+#include <cctype>
 
 JsonLogParser::JsonLogParser(QObject * parent)
     : ILogParser(parent)
-{
-}
+{}
 
 bool JsonLogParser::isValidObject(const QJsonObject &object) const
 {
-    return object.contains("timestamp")
-        && object.contains("level")
-        && object.contains("message");
+    return object.contains(QStringLiteral("timestamp"))
+    && object.contains(QStringLiteral("level"))
+        && object.contains(QStringLiteral("message"));
 }
 
-QVector<LogEntry> JsonLogParser::parse(const QByteArray &data)
+QVector<LogEntry> JsonLogParser::parse(QIODevice& device)
 {
+    if(!device.isOpen() && !device.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        qWarning() << "Error can't open json file!";
+        return {};
+    }
+    if(!device.isSequential() && device.size() == 0)
+    {
+        qWarning() << "Json file can't be empty!";
+        return {};
+    }
+
     QVector<LogEntry> results;
+    QByteArray format = device.peek(64);
+    char firstChar = '\0';
 
-    QJsonParseError error;
-
-    QJsonDocument document =
-        QJsonDocument::fromJson(data, &error);
-
-    if(error.error != QJsonParseError::NoError)
+    for(const auto byte : std::as_const(format))
     {
-        qWarning() << "JSON parse error: " << error.errorString();
-
-        return {};
-    }
-
-    if(document.isNull())
-    {
-        qWarning() << "JSON document is null";
-
-        return {};
-    }
-
-    if(document.isObject())
-    {
-        const auto entry = parseLine(document.object());
-
-        if(entry.isValid)
+        if(std::isspace(static_cast<unsigned char>(byte)))
+            continue;
+        else
         {
-            results.append(entry);
+            firstChar = byte;
+            break;
         }
-
-        emit progress(100);
     }
 
-    else if(document.isArray())
+    if(firstChar == '[')
     {
-        QJsonArray array = document.array();
-
-        if(array.isEmpty())
+        if(!device.isSequential() && device.size() > 100 * 1024 * 1024)
         {
-            qWarning() << "JSON is empty";
-
+            qWarning() << "JSON file exceeds the 100MB limit!";
             return {};
         }
-
-        int total = array.size();
-
-        int current = 0;
-
-        results.reserve(array.size());
-
-        for(const QJsonValue &value : std::as_const(array))
+        QByteArray data = device.readAll();
+        QJsonParseError error;
+        QJsonDocument document = QJsonDocument::fromJson(data, &error);
+        if(error.error != QJsonParseError::NoError)
         {
-            if(!value.isObject())
-            {
-                continue;
-            }
-
-            const auto entry = parseLine(value.toObject());
-
-            if(entry.isValid)
-                results.append(entry);
-
-            current++;
-
-            int valueProgress = (current * 100) / total;
-
-            emit progress(valueProgress);
+            qWarning() << "Error when parsing a json file: " << error.errorString();
+            return {};
         }
+        if(document.isNull())
+        {
+            qWarning() << "Json file is empty!";
+            return {};
+        }
+        else if(document.isArray())
+        {
+            QJsonArray array = document.array();
+            if(array.isEmpty())
+            {
+                qWarning() << "Json array is empty!";
+                return {};
+            }
+            qsizetype total = array.size();
+            qsizetype current = 0;
+            int lastProgress = -1;
+            results.reserve(array.size());
+
+            for(const QJsonValue& value : std::as_const(array))
+            {
+                if(value.isObject())
+                {
+                    auto entry = parseLine(value.toObject());
+                    if(entry.isValid)
+                        results.append(std::move(entry));
+                }
+                current++;
+                int valueProgress = (static_cast<qint64>(current) * 100) / total;
+                if(valueProgress != lastProgress)
+                {
+                    lastProgress = valueProgress;
+                    emit progress(valueProgress);
+                }
+            }
+            if(lastProgress < 100)
+                emit progress(100);
+        }
+        return results;
     }
 
-    return results;
+    else if(firstChar == '{')
+    {
+        QTextStream in(&device);
+        QString rawLine;
+        QJsonParseError error;
+        const qint64 totalBytes = device.size();
+        int lastProgress = -1;
+
+        while(in.readLineInto(&rawLine))
+        {
+            QStringView trimmed = QStringView(rawLine).trimmed();
+            if(trimmed.isEmpty())
+                continue;
+            const QByteArray data = trimmed.toUtf8();
+            QJsonDocument document = QJsonDocument::fromJson(data, &error);
+            if(error.error == QJsonParseError::NoError && document.isObject())
+            {
+                auto entry = parseLine(document.object());
+                if(entry.isValid)
+                    results.append(std::move(entry));
+            }
+            else
+                qWarning() << "Error when parse json file: " << error.errorString();
+            if(totalBytes > 0)
+            {
+                int value = static_cast<int>((device.pos() * 100) / totalBytes);
+                if(value != lastProgress)
+                {
+                    lastProgress = value;
+                    emit progress(value);
+                }
+            }
+        }
+        if(lastProgress < 100)
+            emit progress(100);
+        return results;
+    }
+    qWarning() << "Unsupported JSON start character: " << firstChar;
+    return {};
 }
 
 LogEntry JsonLogParser::parseLine(const QJsonObject &object) const
 {
     LogEntry entry;
-
     if(!isValidObject(object))
         return entry;
-
-    entry.timestamp =
-        QDateTime::fromString(
-        object.value("timestamp").toString(),
-        Qt::ISODate);
-
-    entry.level = object.value("level").toString();
-
-    entry.message = object.value("message").toString();
-
-    entry.isValid = entry.timestamp.isValid() &&
-                    !entry.level.isEmpty() &&
-                    !entry.message.isEmpty();
-
+    entry.timestamp = QDateTime::fromString( object.value(QStringLiteral("timestamp")).toString(), Qt::ISODate);
+    entry.level = object.value(QStringLiteral("level")).toString();
+    entry.message = object.value(QStringLiteral("message")).toString();
+    entry.isValid = entry.timestamp.isValid() && !entry.level.isEmpty() && !entry.message.isEmpty();
     return entry;
 }
 
 QString JsonLogParser::name() const
 {
-    return "JSON";
+    return QStringLiteral("JSON");
 }
 
 QString JsonLogParser::extension() const
 {
-    return "json";
+    return QStringLiteral("json");
 }

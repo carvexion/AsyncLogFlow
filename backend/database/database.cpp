@@ -24,6 +24,7 @@ void Database::createTable()
             "CREATE TABLE IF NOT EXISTS AsyncDb ("
             "id INTEGER PRIMARY KEY AUTOINCREMENT, "
             "timestamp TEXT NOT NULL, "
+            "source TEXT NOT NULL, "
             "level TEXT NOT NULL, "
             "message TEXT NOT NULL,"
             "UNIQUE(timestamp, level, message)"
@@ -32,10 +33,8 @@ void Database::createTable()
         )
     {
         qWarning() << "Failed to create database table! " << query.lastError().text();
-
         return;
     }
-
     qDebug() << "Table created successfully!";
 }
 
@@ -111,32 +110,26 @@ Database::~Database()
 bool Database::saveLog(const LogEntry &entry)
 {
     QSqlQuery query(database);
-
     if(!query.prepare(
         "INSERT OR IGNORE INTO AsyncDb "
-        "(timestamp, level, message) "
-        "VALUES(:timestamp, :level, :message)"
+        "(timestamp, source, level, message) "
+        "VALUES(:timestamp, :source, level, :message)"
         ))
     {
         qWarning() << "Log add error: " << query.lastError().text();
-
         return false;
     }
 
     query.bindValue(":timestamp", entry.timestamp.toString(Qt::ISODate));
-
+    query.bindValue(":source", entry.source);
     query.bindValue(":level", entry.level);
-
     query.bindValue(":message", entry.message);
-
 
     if(!query.exec())
     {
         qWarning() << "Error operation not completed: " << query.lastError().text();
-
         return false;
     }
-
     return true;
 }
 
@@ -144,7 +137,6 @@ bool Database::saveLog(const LogEntry &entry)
 QVector<LogEntry> Database::loadLogs()
 {
     QVector<LogEntry> results;
-
     QSqlQuery query(database);
 
     query.prepare(
@@ -156,31 +148,25 @@ QVector<LogEntry> Database::loadLogs()
     if(!query.exec())
     {
         qWarning() << "Load error:" << query.lastError().text();
-
         return results;
     }
 
     while(query.next())
-    {
         results.append(readEntry(query));
-    }
 
     if(results.isEmpty())
     {
         qWarning() << "No logs found in database! ";
-
         emit operationStatus("No logs available.");
     }
 
     qDebug() << "Loaded logs: " << results.size();
-
     return results;
 }
 
 QVector<LogEntry> Database::searchLogsByLevel(const QString &level)
 {
     QSqlQuery query(database);
-
     QVector<LogEntry> results;
 
     query.prepare(
@@ -195,7 +181,6 @@ QVector<LogEntry> Database::searchLogsByLevel(const QString &level)
     if(!query.exec())
     {
         qWarning() << "Failed to load logs by level: " << query.lastError().text();
-
         return results;
     }
 
@@ -205,14 +190,12 @@ QVector<LogEntry> Database::searchLogsByLevel(const QString &level)
     }
 
     qDebug() << "Loaded logs by level: " << level << results.size();
-
     return results;
 }
 
 QVector<LogEntry> Database::searchLogsByText(const QString &text)
 {
     QSqlQuery query(database);
-
     QVector<LogEntry> results;
 
     query.prepare(
@@ -227,7 +210,6 @@ QVector<LogEntry> Database::searchLogsByText(const QString &text)
     if(!query.exec())
     {
         qWarning() << "Failed to load logs by text: " << query.lastError().text();
-
         return results;
     }
 
@@ -237,22 +219,18 @@ QVector<LogEntry> Database::searchLogsByText(const QString &text)
     }
 
     qDebug() << "Loaded logs by text: " << text << results.size();
-
     return results;
 }
 
 QVector<LogEntry> Database::loadLogsPage(int limit, int offset)
 {
     QSqlQuery query(database);
-
     QVector<LogEntry> results;
 
     if(limit <= 0 || offset < 0)
     {
         qWarning() << "Invalid pagination parameters!";
-
         emit operationStatus("Invalid page size or offset value!");
-
         return results;
     }
 
@@ -265,20 +243,16 @@ QVector<LogEntry> Database::loadLogsPage(int limit, int offset)
     );
 
     query.bindValue(":limit", limit);
-
     query.bindValue(":offset", offset);
 
     if(!query.exec())
     {
         qWarning() << "Load logs by page: " << query.lastError().text();
-
         return results;
     }
 
     while(query.next())
-    {
         results.append(readEntry(query));
-    }
 
     qDebug() << "Load logs by page: "
              << "Limit: " << limit
@@ -288,26 +262,19 @@ QVector<LogEntry> Database::loadLogsPage(int limit, int offset)
     if(results.isEmpty())
     {
         qWarning() << "Load logs by page returned 0 logs!";
-
         emit operationStatus("No logs found for this page.");
-
         return results;
     }
-
     return results;
 }
 
 bool Database::saveLogsBatch(const QVector<LogEntry> &logs)
 {
-    if(logs.isEmpty())
-    {
-        return true;
-    }
+    if(logs.isEmpty()) return true;
 
     if(!database.transaction())
     {
         qWarning() << "Transaction start failed";
-
         return false;
     }
 
@@ -323,17 +290,14 @@ bool Database::saveLogsBatch(const QVector<LogEntry> &logs)
     for(const LogEntry &entry : logs)
     {
         query.bindValue(":timestamp", entry.timestamp.toString(Qt::ISODate));
-
+        query.bindValue(":source", entry.source);
         query.bindValue(":level", entry.level);
-
         query.bindValue(":message", entry.message);
 
         if(!query.exec())
         {
             qWarning() << "Insert failed: " << query.lastError().text();
-
             database.rollback();
-
             return false;
         }
 
@@ -344,53 +308,44 @@ bool Database::saveLogsBatch(const QVector<LogEntry> &logs)
     if(!database.commit())
     {
         qWarning() << "Commit failed!";
-
         return false;
     }
 
     qDebug() << "Batch saved logs: attempted =" << logs.size()
              <<" actually inserted =" << actuallyInserted;
-
     return true;
 }
 
 QVector<LogEntry> Database::loadLogsByDateRange(const QDateTime &from, const QDateTime &to)
 {
     QSqlQuery query(database);
-
     QVector<LogEntry> results;
 
     if(from > to)
     {
         qWarning() << "From date must be less than to date!";
-
         emit operationStatus("Invalid date range.");
-
         return results;
     }
 
     query.prepare(
-        "SELECT timestamp, level, message "
+        "SELECT timestamp, source, level, message "
         "FROM AsyncDb "
         "WHERE timestamp BETWEEN :from AND :to "
         "ORDER BY timestamp DESC"
         );
 
     query.bindValue(":from", from.toString(Qt::ISODate));
-
     query.bindValue(":to", to.toString(Qt::ISODate));
 
     if(!query.exec())
     {
         qWarning() << "Load logs by date range failed: " << query.lastError().text();
-
         return results;
     }
 
     while(query.next())
-    {
         results.append(readEntry(query));
-    }
 
     qDebug() << "Load logs from: "
              << from.toString(Qt::ISODate)
@@ -407,7 +362,6 @@ bool Database::clearDatabase()
     if(!database.isOpen())
     {
         emit operationStatus("Database connection is unavailable.");
-
         return false;
     }
 
@@ -416,18 +370,12 @@ bool Database::clearDatabase()
     if(!query.exec("DELETE FROM AsyncDb"))
     {
         qWarning() << "Error cant clear all logs on database!";
-
         qWarning() << "SQL Error:" << query.lastError().text();
-
         qWarning() << "Executed query: " << query.lastQuery();
-
-
-
         return false;
     }
 
     emit operationStatus("Database cleared successfully! ✅");
-
     return true;
 }
 
@@ -439,31 +387,24 @@ int Database::totalLogsCount()
     {
         qWarning() << "Can't count logs! ";
         qWarning() << query.lastError().text();
-
         return 0;
     }
 
     if(query.next())
     {
         int total = query.value(0).toInt();
-
         qDebug() << "Db Total logs: " << total;
-
         return total;
     }
-
     return 0;
 }
 
 LogEntry Database::readEntry(QSqlQuery &query)
 {
     LogEntry entry;
-
     entry.timestamp = QDateTime::fromString(query.value(0).toString(), Qt::ISODate);
-
-    entry.level = query.value(1).toString();
-
-    entry.message = query.value(2).toString();
-
+    entry.source = query.value(1).toString();
+    entry.level = query.value(2).toString();
+    entry.message = query.value(3).toString();
     return entry;
 }

@@ -1,23 +1,25 @@
 #pragma once
-
+#include <QIODevice>
 #include "ilogparser.h"
 
 class CsvLogParser : public ILogParser
 {
 public:
     explicit CsvLogParser(QObject *parent = nullptr);
-
-    QVector<LogEntry> parse(const QByteArray &data) override;
-
+    QVector<LogEntry> parse(QIODevice& device) override;
     QString name() const override;
-
     QString extension() const override;
 
 private:
-    LogEntry parseLine(const QString &line) const;
-
+    struct ColumnIndices
+    {
+        int timestamp = -1;
+        int level = -1;
+        int source = -1;
+        int message = -1;
+        int totalHeaders = 0;
+    };
+    LogEntry parseLine(const QString &line,const ColumnIndices& cols) const;
     bool isValidHeader(const QStringList &headers) const;
-
-    QStringList splitCsvLine(const QString &line) const;
-
+    QStringList splitCsvLine(const QString &line, bool *ok = nullptr) const;
 };

@@ -1,351 +1,136 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
-import QtQuick.Dialogs
-import AsyncLogAnalyzer
+import AsyncLogFlow 1.0
 
-Item {
-   id: root
+Item
+{
+    id: main
 
-   property bool parsingStart: false
+    Item
+    {
+        id: contentLayer
+        anchors.fill: parent
+        enabled: !parametersMenu.isOpened && !settingMenu.isOpened && !clearPopup.isOpened && !paginationSettings.isOpened
 
-   property int progressHideDelay: 700
-
-   signal exitAccepted()
-
-   function showExitPopup()
-   {
-      exitPopup.showPopup()
-   }
-
-   AnimatedBackground
-   {
-      id: mainBackground
-   }
-
-   Shortcut
-   {
-      sequence: "Escape"
-
-      onActivated:
-      {
-         if(exitPopup.visible)
-            exitPopup.hidePopup()
-
-         else if(confirmPopup.visible)
-            confirmPopup.hidePopup()
-
-         else if(popup.visible)
-            popup.hidePopup()
-
-         else
-            exitPopup.showPopup()
-      }
-   }
-
-   ActionButton
-   {
-      buttonText: "☰"
-
-      buttonWidth: 90
-      buttonHeight: 45
-
-      anchors.left: parent.left
-      anchors.top: parent.top
-
-      anchors.margins: 10
-
-      z: 10
-
-      onClicked:
-      {
-         drawer.open()
-      }
-   }
-
-   CustomDrawer
-   {
-      id: drawer
-      z: 10
-   }
-
-   ColumnLayout
-   {
-      id: mainLayout
-
-      anchors.fill: parent
-      anchors.margins: 10
-      spacing: 10
-
-      Item{Layout.preferredHeight: 50}
-
-      FileSelector
-      {
-         id: fileSelector
-         Layout.preferredHeight: 100
-      }
-
-      SearchField
-      {
-         id: searchField
-
-         Layout.preferredWidth: 500
-
-         Layout.alignment: Qt.AlignHCenter
-      }
-
-      CustomProgressBar
-      {
-         id: progressBar
-
-         Layout.fillWidth: true
-         Layout.preferredHeight: 40
-
-         opacity: root.parsingStart ? 1 : 0
-         visible: root.parsingStart
-
-         Behavior on opacity
-         {
-            NumberAnimation
-            {
-               duration: 250
-            }
-         }
-      }
-      Rectangle
-      {
-         Layout.fillWidth: true
-         Layout.fillHeight: true
-
-         radius: 16
-
-         color: "#10151E"
-
-         border.color: "#2B3440"
-
-         LogList
-         {
-            id: logList
-
+        AnimatedBackground
+        {
+            id: animatedBackground
             anchors.fill: parent
+            z: 0
+        }
 
-            anchors.margins: 8
-         }
-      }
+        ColumnLayout
+        {
+            anchors.fill: parent
+            anchors.margins: 5
+            spacing: 5
 
-      PageScroll
-      {
-         id: pageScroll
-
-         Layout.alignment: Qt.AlignHCenter
-      }
-
-      RowLayout
-      {
-         spacing: 10
-
-         ActionButton
-         {
-            id: starProcessing
-
-            buttonWidth: 120
-
-            buttonText: "Parsing"
-
-            onClicked:
+            TopComponents
             {
-               if(fileSelector.selectedPath.length > 0)
-               {
-                  appController.startProcessing(fileSelector.selectedPath)
-                  root.parsingStart = true
-               }
+                Layout.fillWidth: true
+                Layout.preferredHeight: 50
+                onOpenSetting: settingMenu.isOpened = true
             }
-         }
 
-         ActionButton
-         {
-            id: clearAllLogs
-
-            buttonWidth: 120
-
-            buttonText: "Clear logs"
-
-            onClicked:
+            HalfTopFirst
             {
-               appController.clearLogs()
+                id: halfFirst
+                Layout.fillWidth: true
+                Layout.margins: 5
+                z: 2
             }
-         }
 
-         ActionButton
-         {
-            id: clearDatabase
-
-            buttonWidth: 160
-
-            buttonText: "Clear Database"
-
-            onClicked:
+            HalfTopSecond
             {
-               confirmPopup.showPopup()
+                id: halfSecond
+                Layout.fillWidth: true
+                Layout.preferredHeight: 70
+                z: 2
             }
-         }
 
-         ActionButton
-         {
-            id: exportCsv
-
-            buttonWidth: 140
-
-            buttonText: "Export Csv"
-
-            onClicked:
+            MiddlePart
             {
-               customSaveDialog.open()
+                id: middlePart
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumHeight: 250
+                z: 2
+                onOpenMenu: parametersMenu.isOpened = true
             }
-         }
 
-         ActionButton
-         {
-            id: loadLogs
-
-            buttonWidth: 140
-
-            buttonText: "Load logs"
-
-            onClicked:
+            BottomPart
             {
-               if(paginationCheckBox.checked)
-               {
-                  appController.loadLogsByPage(pagination.limit, pagination.offset)
-               }
-               else
-               {
-                  appController.loadLogs()
-               }
+                Layout.fillWidth: true
+                Layout.preferredHeight: 65
+                z: 2
+                onClearClicked: clearPopup.isOpened = true
+                onOpenPaginationSettings: paginationSettings.isOpened = true
             }
-         }
+        }
 
-         CustomRectangle
-         {
+        CustomNotification
+        {
+            id: notification
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 24
+            z: 2
+        }
+    }
 
-            Column
-            {
-               spacing: 10
-               anchors.centerIn: parent
+    Blur
+    {
+        anchors.fill: parent
+        visible: parametersMenu.isOpened || settingMenu.isOpened || clearPopup.isOpened || paginationSettings.isOpened
+        z: 2
+        sourceItem: contentLayer
 
-               CustomCheckBox
-               {
-                  id: searchCheckBox
+        MouseArea
+        {
+            id: blur
+            anchors.fill: parent
+            hoverEnabled: true
+            Component.onCompleted: CursorSetting.applyBaseCursor(blur)
+        }
+    }
 
-                  boxText: "Search"
+    SettingMenu
+    {
+        id: settingMenu
+        width: parent.width * 0.5
+        height: parent.height * 0.5
+        anchors.centerIn: parent
+        z: 3
+    }
 
-                  onToggled: function(checked)
-                  {
-                     searchField.showIf(checked)
-                  }
-               }
+    ParametersMenu
+    {
+        id: parametersMenu
+        width: parent.width * 0.5
+        height: parent.height * 0.5
+        anchors.centerIn: parent
+        z: 3
+    }
 
-               CustomCheckBox
-               {
-                  id: paginationCheckBox
+    ClearPopup
+    {
+        id: clearPopup
+        anchors.centerIn: parent
+        z: 3
+    }
 
-                  boxText: "Pagination"
+    PaginationSetting
+    {
+        id: paginationSettings
+        width: parent.width * 0.5
+        height: parent.height * 0.5
+        anchors.centerIn: parent
+        z: 3
+    }
 
-                  onToggled: function(checked)
-                  {
-                     pagination.showIf(checked)
-
-                     pageScroll.showIf(checked)
-                  }
-               }
-            }
-         }
-
-         CustomFileDialog
-         {
-            id: customSaveDialog
-
-            fileMode: FileDialog.SaveFile
-
-            nameFilters:
-                [
-               "CSV files (*.csv)"
-            ]
-
-            onAccepted:
-            {
-               appController.exportCsv(selectedFile)
-            }
-         }
-      }
-   }
-
-   PaginationPanel
-   {
-      id: pagination
-
-      anchors.bottom: parent.bottom
-      anchors.right: parent.right
-
-      anchors.bottomMargin: 77
-      anchors.rightMargin: 290
-   }
-
-   Notification
-   {
-      id: notification
-      anchors.top: parent.top
-      anchors.topMargin: 50
-   }
-
-   InfoPopup
-   {
-      id: popup
-      z: 1000
-   }
-
-   ConfirmDialog
-   {
-      id: confirmPopup
-      z:100
-
-      onAccepted:
-      {
-         appController.clearDatabase()
-         confirmPopup.hidePopup()
-      }
-   }
-
-   ExitPopup
-   {
-      id: exitPopup
-      z: 2000
-
-      onAccepted:
-      {
-         root.exitAccepted()
-      }
-   }
-
-   Timer
-   {
-      id: hideTimer
-      interval: root.progressHideDelay
-      repeat: false
-
-      onTriggered:
-      {
-         root.parsingStart = false
-      }
-   }
-
-   Connections
-   {
-      target: appController
-
-      function onProcessingFinished(success)
-      {
-         hideTimer.start()
-      }
-   }
+    Connections
+    {
+        target: appController
+        function onOperationStatus(message) {notification.show(message)}
+    }
 }

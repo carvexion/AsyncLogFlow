@@ -1,21 +1,19 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
-import AsyncLogAnalyzer
+import AsyncLogFlow 1.0
 
 ApplicationWindow
 {
     id: mainWindow
 
     property int fadeDuration: 500
-
     property int closeDuration: 350
-
     property int windowMinimumWidth: 1000
-
     property int windowMinimumHeight: 700
-
     property bool exitConfirmed: false
+
+    Component.onCompleted: CursorSetting.applyBaseCursor(mainWindow.contentItem)
 
     onClosing: function(close)
     {
@@ -41,7 +39,7 @@ ApplicationWindow
     Component
     {
         id: splashScreenComponent
-        SplashScreen {}
+        SplashScreen{onChangeScreen:screenTransition.start()}
     }
 
     Component
@@ -50,26 +48,21 @@ ApplicationWindow
         MainScreen {}
     }
 
-    width: Screen.width * 0.7
+    width: Screen.width * 0.74
     height: Screen.height * 0.7
 
     minimumWidth: mainWindow.windowMinimumWidth
     minimumHeight: mainWindow.windowMinimumHeight
 
     visible: true
-
     title: "Async Log Analyzer"
 
     StackView
     {
         id: stack
-
         anchors.fill: parent
-
-        initialItem: splashScreenComponent
-
+        initialItem: mainScreenComponent
         focus: true
-
         pushEnter: Transition {}
         pushExit: Transition {}
     }
@@ -77,13 +70,9 @@ ApplicationWindow
     Rectangle
     {
         id: fadeRect
-
         color: "black"
-
         opacity: 0
-
         anchors.fill: parent
-
         z: 100
     }
 
@@ -94,36 +83,22 @@ ApplicationWindow
         NumberAnimation
         {
             target: fadeRect
-
             property: "opacity"
-
             from: 0
             to: 1
-
             duration: mainWindow.fadeDuration
-
             easing.type: Easing.InOutQuad
         }
 
-        ScriptAction
-        {
-            script:
-            {
-                stack.push(mainScreenComponent)
-            }
-        }
+        ScriptAction{script: stack.push(mainScreenComponent)}
 
         NumberAnimation
         {
             target: fadeRect
-
             property: "opacity"
-
             from: 1
             to: 0
-
             duration: mainWindow.fadeDuration
-
             easing.type: Easing.InCubic
         }
     }
@@ -131,14 +106,12 @@ ApplicationWindow
     Connections
     {
         target: stack.currentItem
-
         ignoreUnknownSignals: true
 
         function onStartClicked()
         {
             screenTransition.start()
         }
-
         function onExitAccepted()
         {
             closeAnimation.start()
@@ -152,14 +125,10 @@ ApplicationWindow
         NumberAnimation
         {
             target: mainWindow
-
             property: "opacity"
-
             from: 1
             to: 0
-
             duration: mainWindow.closeDuration
-
             easing.type: Easing.InOutQuad
         }
 

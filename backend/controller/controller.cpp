@@ -1,29 +1,41 @@
 #include "controller.h"
 #include "worker/logworker.h"
 #include <QTimer>
-#include <QFileDialog>
+#include <QUrl>
+#include <QSettings>
 
 AppController::AppController(QObject *parent)
     : QObject(parent)
 {
+    m_currentFormat = QSettings().value("currentFormat", "AUTO").toString();
+    m_defaultLogPath = QSettings().value("defaultLogPath").toString();
+    m_useNotification = QSettings().value("useNotification", true).toBool();
+    m_usePagination = QSettings().value("usePagination", false).toBool();
+    m_useElementsSound = QSettings().value("useElementsSound", false).toBool();
+    m_limitValue = QSettings().value("limitValue", 80).toInt();
+    m_offsetValue = QSettings().value("offsetValue", 0).toInt();
+    m_useNotificationSounds = QSettings().value("useNotificationSound", true).toBool();
+
+    m_tick.setInterval(250);
     worker = new LogWorker();
-
     worker->moveToThread(&thread);
-
     connect(&thread, &QThread::finished,
             worker,
             &QObject::deleteLater);
+
+    connect(&m_tick, &QTimer::timeout,
+            this, [this]()
+    {
+        m_elapsedMs = m_elapsed.elapsed();
+        emit elapsedChanged();
+    });
 
     connect(worker, &LogWorker::finished,
             this,
             [this](bool success)
             {
-                m_processing = false;
-
-                emit processingChanged(m_processing);
-
+                setProcessing(false);
                 emit processingFinished(success);
-
                 resetProgress();
     });
 
@@ -50,8 +62,13 @@ AppController::AppController(QObject *parent)
     connect(worker, &LogWorker::loadReady,
             this,[this](QVector<LogEntry> logs)
             {
+                updateFiltersFromLogs(logs);
                 m_model.setLogs(logs);
             });
+
+    connect(worker, &LogWorker::exportFinished,
+            this,
+            &AppController::exportFinished);
 
     connect(worker, &LogWorker::logsCount,
             this, [this](int total)
@@ -79,15 +96,22 @@ AppController::AppController(QObject *parent)
             this,
             &AppController::resetPagination);
 
+    connect(worker, &LogWorker::counts,
+            this, [this](qint64 parsed, qint64 total)
+    {
+        m_parsedCount = parsed;
+        m_totalCount = total;
+        emit countsChanged();
+    });
+
     m_proxyModel.setSourceModel(&m_model);
-
     thread.start();
-
     QMetaObject::invokeMethod(
         worker,
         "init",
         Qt::QueuedConnection);
 }
+
 
 AppController::~AppController()
 {
@@ -95,15 +119,18 @@ AppController::~AppController()
     thread.wait();
 }
 
+
 LogModel *AppController::model()
 {
     return &m_model;
 }
 
+
 int AppController::progress() const
 {
     return m_progress;
 }
+
 
 void AppController::updateProgress(int value)
 {
@@ -113,89 +140,106 @@ void AppController::updateProgress(int value)
     }
 
     m_progress = value;
-
     emit progressChanged(value);
 }
 
+
 void AppController::startProcessing(const QString &path)
 {
-    if(!m_processing)
+    m_parsedCount = 0;
+    m_totalCount = 0;
+    emit countsChanged();
+    if(path.isEmpty())
     {
-        m_processing = true;
-
-        emit processingChanged(m_processing);
+        emit operationStatus("Can't parse an empty path!");
+        return;
     }
-    emit startWork(path);
+    if(m_processing)
+        return;
+
+    updateProgress(0);
+    setProcessing(true);
+    emit startWork(path, m_currentFormat);
 }
+
 
 void AppController::clearModel()
 {
+    if(m_processing) return;
+    updateFiltersFromLogs({});
     emit clearLogs();
 }
 
+
 void AppController::resetProgress()
 {
-    QTimer::singleShot(500, this, [this]()
+    QTimer::singleShot(1000, this, [this]()
     {
-        m_progress = 0;
+        if(m_processing)
+            return;
 
-        emit progressChanged(m_progress);
+        updateProgress(0);
     });
 }
 
+
 void AppController::exportCsv(const QString &path)
 {
+    if(m_processing) return;
     emit exportCsvSignal(m_model.logs(), path);
 }
 
+
 void AppController::clearDatabase()
 {
+    if(m_processing) return;
     emit clearDb();
 }
 
-void AppController::loadLogsByPage(int limit, int offset)
+
+void AppController::loadLogsByPage()
 {
-    if(limit <= 0)
-        return;
-
-    m_pageSize = limit;
-
-    m_currentPage = offset / m_pageSize + 1;
-
-    emit loadPageRequest(m_pageSize, offset);
-
+    m_pageSize = m_limitValue;
+    m_currentPage = m_offsetValue / m_pageSize + 1;
+    emit loadPageRequest(m_pageSize, m_offsetValue);
     emit currentPageChanged();
 }
 
+
 void AppController::loadLogs()
 {
+    if(m_processing) return;
     m_pageSize = 0;
-
     resetPagination();
-
     emit loadLogsRequest();
 }
+
 
 bool AppController::processing() const
 {
     return m_processing;
 }
 
+
 void AppController::searchLogs(const QString &text)
 {
-    m_proxyModel.setFilterRegularExpression(
-        QRegularExpression(text, QRegularExpression::CaseInsensitiveOption));
+    if(m_processing) return;
+    const QString escaped = QRegularExpression::escape(text);
+    m_proxyModel.setFilterRegularExpression(QRegularExpression(escaped, QRegularExpression::CaseInsensitiveOption));
 }
 
-QSortFilterProxyModel *AppController::proxyModel()
+
+LogFilterProxyModel *AppController::proxyModel()
 {
     return &m_proxyModel;
 }
+
 
 int AppController::currentPage() const
 {
     return m_currentPage;
 }
+
 
 void AppController::previousPage()
 {
@@ -207,57 +251,34 @@ void AppController::nextPage()
     loadPage(m_currentPage + 1);
 }
 
+
 void AppController::updateTotalPages(int totalLogs, int limit)
 {
     if(limit <= 0)
     {
-
         m_totalPages = 1;
         m_currentPage = 1;
-
-        emit totalPagesChanged();
-        emit currentPageChanged();
-
-        return;
     }
-
-    m_totalPages = (totalLogs + limit - 1) / limit;
-
-    if(m_totalPages == 0)
+    else
     {
-        m_currentPage = 1;
+        const int remainingLogs = qMax(0, totalLogs - m_offsetValue);
+        m_totalPages = (remainingLogs + limit - 1) / limit;
+        if(m_totalPages == 0) m_currentPage = 1;
+        else if(m_currentPage > m_totalPages) m_currentPage = m_totalPages;
     }
-
-    else if(m_currentPage > m_totalPages)
-    {
-        m_currentPage = m_totalPages;
-    }
-
     emit totalPagesChanged();
-
     emit currentPageChanged();
 }
 
+
 void AppController::loadPage(int page)
 {
-    if(page < 1)
-        return;
-
-    if(m_totalPages == 0)
-        return;
-
-    if(page > m_totalPages)
-        return;
-
-    if(m_pageSize <= 0)
-        return;
-
+    if(page < 1) return;
+    if(page > m_totalPages) return;
+    if(m_pageSize <= 0) return;
     m_currentPage = page;
-
-    int offset = (m_currentPage - 1) * m_pageSize;
-
+    int offset = m_offsetValue + (page - 1) * m_pageSize;
     emit loadPageRequest(m_pageSize, offset);
-
     emit currentPageChanged();
 }
 
@@ -269,10 +290,230 @@ int AppController::totalPage() const
 void AppController::resetPagination()
 {
     m_currentPage = 1;
-
     m_totalPages = 0;
-
     emit currentPageChanged();
-
     emit totalPagesChanged();
+}
+
+
+void AppController::setProcessing(bool value)
+{
+    if(m_processing == value) return;
+    m_processing = value;
+
+    if(value)
+    {
+        m_elapsed.start();
+        m_elapsedMs = 0;
+        m_tick.start();
+    }
+    else
+    {
+        m_tick.stop();
+        m_elapsedMs = m_elapsed.elapsed();
+    }
+    emit elapsedChanged();
+    emit processingChanged(m_processing);
+}
+
+
+void AppController::saveDefaultLogPath(const QString &path)
+{
+    const QString trimmed = path.trimmed();
+    if(trimmed == m_defaultLogPath) return;
+    m_defaultLogPath = trimmed;
+    QSettings().setValue("defaultLogPath", trimmed);
+    emit defaultLogPathChanged();
+}
+
+
+QString AppController::defaultLogPath() const
+{
+    return m_defaultLogPath;
+}
+
+
+bool AppController::useNotification() const
+{
+    return m_useNotification;
+}
+
+
+void AppController::setNotificationStatus(bool status)
+{
+    if(status == m_useNotification) return;
+    m_useNotification = status;
+    QSettings().setValue("useNotification", status);
+    emit useNotificationChanged();
+}
+
+
+bool AppController::usePagination() const
+{
+    return m_usePagination;
+}
+
+
+void AppController::setPaginationStatus(bool status)
+{
+    if(m_usePagination == status) return;
+    m_usePagination = status;
+    QSettings().setValue("usePagination", status);
+    emit usePaginationChanged();
+}
+
+
+bool AppController::useElementsSound() const
+{
+    return m_useElementsSound;
+}
+
+
+void AppController::setElementsSoundStatus(bool status)
+{
+    if(status == m_useElementsSound) return;
+    m_useElementsSound = status;
+    QSettings().setValue("useElementsSound", status);
+    emit useElementsSoundChanged();
+}
+
+
+QString AppController::correctPath(const QUrl& path)
+{
+    return path.isLocalFile() ? path.toLocalFile() : path.toString();
+}
+
+
+QString AppController::currentFormat() const
+{
+    return m_currentFormat;
+}
+
+
+void AppController::setCurrentFormat(const QString& format)
+{
+    if(m_processing) return;
+    if(m_currentFormat == format)
+        return;
+    m_currentFormat = format;
+    QSettings().setValue("currentFormat", format);
+    emit currentFormatChanged();
+}
+
+
+void AppController::setLevelFilter(const QString& level)
+{
+    m_proxyModel.setLevelFilter(level);
+}
+
+
+QStringList AppController::availableLevels() const
+{
+    return m_availableLevels;
+}
+
+
+
+QStringList AppController::availableSources() const
+{
+    return m_availableSources;
+}
+
+
+void AppController::updateFiltersFromLogs(const QVector<LogEntry>& logs)
+{
+    if(m_processing) return;
+    QSet<QString> levelsSet;
+    QSet<QString> sourcesSet;
+
+    for(const LogEntry& entry : logs)
+    {
+        if(!entry.level.isEmpty())
+            levelsSet.insert(entry.level);
+        if(!entry.source.isEmpty())
+            sourcesSet.insert(entry.source);
+    }
+
+    QStringList newLevels = levelsSet.values();
+    newLevels.sort();
+    newLevels.prepend(QStringLiteral("ALL"));
+
+    QStringList newSources = sourcesSet.values();
+    newSources.sort();
+    newSources.prepend(QStringLiteral("ALL"));
+
+    if(m_availableLevels != newLevels || m_availableSources != newSources)
+    {
+        m_availableLevels = newLevels;
+        m_availableSources = newSources;
+        emit filterChanged();
+    }
+}
+
+
+int AppController::limitValue() const
+{
+    return m_limitValue;
+}
+
+
+int AppController::offsetValue() const
+{
+    return m_offsetValue;
+}
+
+
+void AppController::savePaginationSettings(int limit, int offset)
+{
+    if(limit <= 0) limit = 80;
+    if(offset < 0) offset = 0;
+    if(m_limitValue != limit || m_offsetValue != offset)
+    {
+        m_limitValue = limit;
+        m_offsetValue = offset;
+        QSettings().setValue("limitValue", m_limitValue);
+        QSettings().setValue("offsetValue", m_offsetValue);
+        emit paginationSettingsChanged();
+        if(m_usePagination) loadLogsByPage();
+    }
+}
+
+
+bool AppController::useNotificationSounds() const
+{
+    return m_useNotificationSounds;
+}
+
+
+void AppController::setUseNotificationStatus(bool status)
+{
+    if(m_useNotificationSounds == status) return;
+    m_useNotificationSounds = status;
+    QSettings().setValue("useNotificationSound", m_useNotificationSounds);
+    emit useNotificationStatusChanged();
+}
+
+
+void AppController::cancelParsing()
+{
+    if(!m_processing) return;
+    worker->requestCancel();
+}
+
+
+qint64 AppController::elapsedMs() const
+{
+    return m_elapsedMs;
+}
+
+
+qint64 AppController::parsedCount() const
+{
+    return m_parsedCount;
+}
+
+
+qint64 AppController::totalCount() const
+{
+    return m_totalCount;
 }

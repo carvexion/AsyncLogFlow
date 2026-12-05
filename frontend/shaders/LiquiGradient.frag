@@ -1,4 +1,7 @@
-#version 450
+#version 440
+
+layout(location = 0) in vec2 qt_TexCoord0;
+layout(location = 0) out vec4 fragColor;
 
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
@@ -6,65 +9,25 @@ layout(std140, binding = 0) uniform buf {
     float time;
 };
 
-layout(location = 0) in vec2 qt_TexCoord;
-
-layout(location = 0) out vec4 fragColor;
-
-
-
-
 void main()
 {
-    vec2 uv = qt_TexCoord;
+    vec2 uv = qt_TexCoord0;
 
-    vec2 center1 = vec2(0.3, 0.4);
+    vec2 center = vec2(0.5, 0.5);
 
-    vec2 center2 = vec2(0.8, 0.7);
+    vec2 p = uv - center;
 
-    center1.x += sin(time * 0.2) * 0.05;
+    float distanceToCenter = length(p) * 2;
 
-    center2.y += cos(time * 0.2) * 0.05;
+    vec3 midnightBlue = vec3(5.0 / 255.0, 7.0 / 255.0, 25.0 / 255.0);
 
-    float dist1 = distance(uv, center1);
+    vec3 purple = vec3(100.0 / 255.0, 30.0 / 255.0, 255.0 / 255.0);
 
-    float dist2 = distance(uv, center2);
+    float x = fract(0.15 + time * 0.12);
 
-    float glow1 = smoothstep(
-                0.8,
-                0.0,
-                dist1
-    );
+    float horizontal = step(x, uv.x) * step(uv.x, x + 0.08);
 
-    float glow2 = smoothstep(
-                0.6,
-                0.0,
-                dist2
+    float vertical = step(0.30, uv.y) * step(uv.y, 0.31);
 
-    );
-
-    vec3 background = vec3(
-                0.01,
-                0.015,
-                0.025
-    );
-
-    vec3 blue = vec3(
-                0.05,
-                0.15,
-                0.35
-    );
-
-    vec3 purple = vec3(
-                0.25,
-                0.08,
-                0.35
-    );
-
-    vec3 color = background;
-
-    color += blue * glow1;
-
-    color += purple * glow2;
-
-    fragColor = vec4(color, 1.0);
+    fragColor = vec4(midnightBlue, 1.0) * qt_Opacity;
 }

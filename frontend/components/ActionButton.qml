@@ -51,9 +51,9 @@ Item
             }
         }
 
-        opacity: hovered ? 1.0 : 0.8
+        opacity: root.hovered ? 1.0 : 0.8
 
-        scale: pressed ? 0.95 : hovered ? 1.05 : 1.0
+        scale: root.pressed ? 0.95 : root.hovered ? 1.05 : 1.0
 
         radius: 18
 
@@ -77,7 +77,7 @@ Item
         {
             anchors.centerIn: parent
 
-            text: buttonText
+            text: root.buttonText
 
             font.pixelSize: 20
             font.weight: Font.Medium
@@ -88,9 +88,13 @@ Item
         MouseArea
         {
             id: mouseArea
+
             anchors.fill: parent
+
             hoverEnabled: true
+
             cursorShape: Qt.PointingHandCursor
+
             onClicked: root.clicked()
         }
 

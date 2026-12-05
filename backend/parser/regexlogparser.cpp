@@ -1,92 +1,94 @@
 #include "regexlogparser.h"
 #include <QDebug>
-#include <QIODevice>
-#include <QFile>
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
+#include <QStringView>
+#include <QTextStream>
 #include <utility>
 
 RegexLogParser::RegexLogParser(QObject *parent)
     : ILogParser(parent)
+{}
+
+QVector<LogEntry> RegexLogParser::parse(QIODevice &device)
 {
-}
-
-QVector<LogEntry> RegexLogParser::parse(const QByteArray &data)
-{
-    QVector<LogEntry> results;
-
-    QString text = QString::fromUtf8(data);
-
-    QStringList lines = text.split('\n', Qt::SkipEmptyParts);
-
-    if(lines.isEmpty())
+    if(!device.isOpen() && !device.open(QIODevice::ReadOnly | QIODevice::Text))
     {
-        qWarning() << "Regex log file is empty";
-
+        qWarning() << "Regex log file not opened!\n";
+        return {};
+    }
+    if(!device.isSequential() && device.size() == 0)
+    {
+        qWarning() << "Regex log file is empty!\n";
         return {};
     }
 
-    int total = lines.size();
+    QVector<LogEntry> results;
+    qint64 totalBytes = device.size();
+    QTextStream in(&device);
+    QString rawLine;
+    int lastProgress = -1;
+    int value = -1;
 
-    int current = 0;
-
-    results.reserve(total);
-
-    for(const QString &line : std::as_const(lines))
+    while(in.readLineInto(&rawLine))
     {
-        LogEntry entry = parseLine(line);
+        QStringView line = QStringView(rawLine).trimmed();
+        if(!line.isEmpty())
+        {
+            LogEntry entry = parseLine(line);
+            if(entry.isValid)
+                results.append(std::move(entry));
+        }
+        else if(line.isEmpty())
+        {
+            qWarning() << "byte offset: " << device.pos() << ", is empty.\n";
+        }
 
-        if(entry.isValid)
-            results.append(entry);
-
-        current++;
-
-        int value = (current * 100) / total;
-
-        emit progress(value);
+        if(totalBytes > 0)
+        {
+            value = static_cast<int>((device.pos() * 100) / totalBytes);
+            if(value != lastProgress)
+            {
+                lastProgress = value;
+                emit progress(value);
+            }
+        }
     }
 
+    if(lastProgress < 100) emit progress(100);
     return results;
 }
 
-LogEntry RegexLogParser::parseLine(const QString &line) const
+LogEntry RegexLogParser::parseLine(QStringView line) const
 {
     LogEntry entry;
-
-    static const QRegularExpression regex(
-    R"(^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\s(INFO|ERROR|WARNING)\s(.+)$)");
-
-    QRegularExpressionMatch match = regex.match(line);
+    static const QRegularExpression regex (QStringLiteral(
+        R"(^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\s+(INFO|ERROR|WARNING)\s+(.+)$)"));
+    QRegularExpressionMatch match = regex.matchView(line);
 
     if(match.hasMatch())
     {
-        const auto timestamp = match.captured(1);
-
+        const auto timestamp = match.capturedView(1);
         const auto level = match.captured(2);
-
         const auto message = match.captured(3);
 
         entry.timestamp = QDateTime::fromString(timestamp, Qt::ISODate);
-
         entry.level = level;
-
         entry.message = message;
-
         entry.isValid =
             entry.timestamp.isValid() &&
             !entry.level.isEmpty() &&
             !entry.message.isEmpty();
     }
-
     return entry;
 }
 
 QString RegexLogParser::name() const
 {
-    return "REGEX";
+    return QStringLiteral("REGEX");
 }
 
 QString RegexLogParser::extension() const
 {
-    return "log";
+    return QStringLiteral("log");
 }

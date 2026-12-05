@@ -1,6 +1,5 @@
+#include "CsvLogParserTest.h"
 
+#include <QtTest>
 
-int main()
-{
-    return 0;
-}
+QTEST_MAIN(CsvLogParserTest)
