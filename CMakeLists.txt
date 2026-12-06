@@ -97,14 +97,6 @@ qt_add_qml_module(AsyncLogFlowApp
         ${MY_QML_SOUNDS}
         ${MY_QML_ICONS}
         ${MY_QML_CURSORS}
-        QML_FILES frontend/components/mainScreenComponents/topComponents/components/TopBorders.qml
-        QML_FILES frontend/components/mainScreenComponents/topComponents/TopComponents.qml
-        QML_FILES frontend/components/mainScreenComponents/topComponents/components/TopRow.qml
-        QML_FILES frontend/components/mainScreenComponents/middleComponents/components/ButtonFigure.qml
-        QML_FILES
-        QML_FILES frontend/components/mainScreenComponents/bottomComponents/components/ElapsedAndCancel.qml
-        QML_FILES frontend/components/mainScreenComponents/middleComponents/ParametersMenu.qml
-        QML_FILES frontend/components/mainScreenComponents/middleComponents/components/CustomSlider.qml
 )
 
 target_link_libraries(AsyncLogFlowApp

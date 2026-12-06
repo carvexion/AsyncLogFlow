@@ -61,7 +61,7 @@ ApplicationWindow
     {
         id: stack
         anchors.fill: parent
-        initialItem: mainScreenComponent
+        initialItem: splashScreenComponent
         focus: true
         pushEnter: Transition {}
         pushExit: Transition {}

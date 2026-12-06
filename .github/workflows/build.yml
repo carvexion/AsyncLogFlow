@@ -1,0 +1,64 @@
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.11.0'
+          modules: 'qt5compat qtshadertools qtmultimedia'
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release
+      - run: macdeployqt build/AsyncLogFlowApp.app -qmldir=. -dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: build/*.dmg
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.11.0'
+          modules: 'qt5compat qtshadertools qtmultimedia'
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release
+      - shell: pwsh
+        run: |
+          mkdir dist
+          copy build\Release\AsyncLogFlowApp.exe dist\
+          windeployqt dist\AsyncLogFlowApp.exe --qmldir .
+          Compress-Archive dist\* AsyncLogFlow-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: AsyncLogFlow-windows.zip
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |                                  
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev libfontconfig1-dev libdbus-1-dev
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.11.0'
+          modules: 'qt5compat qtshadertools qtmultimedia'
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - run: tar czf AsyncLogFlow-linux.tar.gz -C build AsyncLogFlowApp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: AsyncLogFlow-linux.tar.gz

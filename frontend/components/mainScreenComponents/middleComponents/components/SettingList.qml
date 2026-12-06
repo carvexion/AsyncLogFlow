@@ -13,7 +13,7 @@ Item
         anchors.fill: parent
         anchors.topMargin: 20
         anchors.leftMargin: 10
-        spacing: 5
+        spacing: 10
 
         Text
         {

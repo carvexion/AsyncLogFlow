@@ -4,7 +4,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import QtMultimedia
 
-PixelButton
+PixelButtonSplash
 {
     id: startButton
 

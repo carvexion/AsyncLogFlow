@@ -9,6 +9,10 @@ Slider
     value: 0.4
     stepSize: 0.1
     snapMode: Slider.SnapAlways
+    implicitWidth: 400
+    implicitHeight: 36
+
+    Component.onCompleted: CursorSetting.applyHoverCursor(elementsSound)
 
     readonly property int tickCount: Math.round((to - from) / stepSize) + 1
 
@@ -67,7 +71,7 @@ Slider
 
         Behavior on color { ColorAnimation { duration: 120 } }
         Behavior on scale { NumberAnimation { duration: 100 } }
-        Behavior on x { enabled: !elementsSound.pressed; NumberAnimation { duration: 120 } }
+        Behavior on x { enabled: !elementsSound.pressed && elementsSound.availableWidth > 0; NumberAnimation { duration: 120 } }
     }
 }
 
