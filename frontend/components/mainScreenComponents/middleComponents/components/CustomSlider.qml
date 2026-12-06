@@ -6,7 +6,6 @@ Slider
     id: elementsSound
     from: 0.0
     to: 1.0
-    value: 0.4
     stepSize: 0.1
     snapMode: Slider.SnapAlways
     implicitWidth: 400

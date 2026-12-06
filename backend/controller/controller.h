@@ -31,6 +31,9 @@ class AppController : public QObject
     Q_PROPERTY(qint64 elapsedMs READ elapsedMs NOTIFY elapsedChanged)
     Q_PROPERTY(qint64 parsedCount READ parsedCount NOTIFY countsChanged)
     Q_PROPERTY(qint64 totalCount READ totalCount NOTIFY countsChanged)
+    Q_PROPERTY(double elementsVolume READ elementsVolume WRITE setElementsVolume NOTIFY elementsVolumeChanged)
+    Q_PROPERTY(double notificationVolume READ notificationVolume WRITE setNotificationVolume NOTIFY notificationVolumeChanged)
+    Q_PROPERTY(bool showSplashOnce READ showSplashOnce NOTIFY showSplashOnceChanged)
 
 public:
     explicit AppController(QObject *parent = nullptr);
@@ -56,14 +59,20 @@ public:
     Q_INVOKABLE void savePaginationSettings(int limit, int offset);
     Q_INVOKABLE void setUseNotificationStatus(bool status);
     Q_INVOKABLE void cancelParsing();
+    Q_INVOKABLE void setElementsVolume(double volume);
+    Q_INVOKABLE void setNotificationVolume(double volume);
+    Q_INVOKABLE void setShowSplashOnce();
     void setCurrentFormat(const QString& format);
     qint64 parsedCount() const;
     qint64 totalCount() const;
+    double elementsVolume() const;
+    double notificationVolume() const;
 
     QString defaultLogPath() const;
     bool useElementsSound() const;
     bool useNotification() const;
     bool usePagination() const;
+    bool showSplashOnce() const;
     int currentPage() const;
     int totalPage() const;
     int limitValue() const;
@@ -85,6 +94,7 @@ public slots:
     void loadLogsByPage();
     void loadLogs();
     void resetPagination();
+    Q_INVOKABLE void resetDefaultPath();
 
 signals:
     void processingFinished(bool success);
@@ -111,6 +121,9 @@ signals:
     void useNotificationStatusChanged();
     void elapsedChanged();
     void countsChanged();
+    void elementsVolumeChanged();
+    void notificationVolumeChanged();
+    void showSplashOnceChanged();
 
 private:
     QThread thread;
@@ -136,10 +149,14 @@ private:
     bool m_usePagination = false;
     bool m_useNotificationSounds = true;
     bool m_isParsing = false;
+    bool m_showSplashOnce = true;
     QString m_defaultLogPath;
     QString m_currentFormat = QStringLiteral("AUTO");
     QStringList m_availableLevels = {QStringLiteral("ALL")};
     QStringList m_availableSources = {QStringLiteral("ALL")};
+
+    double m_notificationVolume = 0.4;
+    double m_elementsVolume = 0.4;
 
     void setProcessing(bool value);
     void updateFiltersFromLogs(const QVector<LogEntry>& logs);

@@ -32,7 +32,7 @@ Item
         {
             id: hoverSound
             source: "qrc:/qt/qml/AsyncLogFlow/resources/sounds/buttonSounds/asyncflow_button_hover.wav"
-            volume: 0.4
+            volume: appController.elementsVolume
         }
     }
 

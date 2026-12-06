@@ -82,6 +82,7 @@ Item
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
+            onClicked: main.loadClicked()
         }
 
         PixelButton

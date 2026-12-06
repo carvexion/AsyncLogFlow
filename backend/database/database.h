@@ -12,40 +12,25 @@ class Database : public QObject
 
 public:
     explicit Database(bool testMode = false, QObject *parent = nullptr);
-
     bool saveLog(const LogEntry &entry);
-
     QVector<LogEntry> loadLogs();
-
     QVector<LogEntry> searchLogsByLevel(const QString &level);
-
     QVector<LogEntry> searchLogsByText(const QString &text);
-
     QVector<LogEntry> loadLogsPage(int limit, int offset);
-
     QVector<LogEntry> loadLogsByDateRange(const QDateTime &from, const QDateTime &to);
-
     bool saveLogsBatch(const QVector<LogEntry> &logs);
-
     int totalLogsCount();
-
     ~Database();
 
 private:
     QSqlDatabase database;
-
     QString databaseName;
-
     QString connectionName;
-
     void initDb();
-
     void createTable();
-
     void createIndexes();
-
     bool openDatabase();
-
+    void ensureSourceColumn();
     LogEntry readEntry(QSqlQuery &query);
 
 signals:

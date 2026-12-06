@@ -14,8 +14,8 @@ Item
                                offsetText.length > 0 && limitText.length > 0
     property bool offsetValid: true
     property bool limitValid: true
-    property string initialOffset: "20"
-    property string initialLimit: "80"
+    property string initialOffset: appController.limitValue
+    property string initialLimit: appController.offsetValue
     property int currentPage: 0
     property string offsetText: initialOffset
     property string limitText: initialLimit
@@ -25,7 +25,17 @@ Item
         main.isChanged = offsetText !== initialOffset || limitText !== initialLimit
     }
 
-
+    onIsOpenedChanged:
+    {
+        if(!isOpened)
+        {
+            offsetText = initialOffset
+            limitText = initialLimit
+            offsetValid = true
+            limitValid = true
+            isChanged = false
+        }
+    }
 
     PixelFigure
     {
@@ -238,6 +248,15 @@ Item
                             main.offsetValid = acceptableInput
                             main.updateChangedState()
                         }
+                        Connections
+                        {
+                            target: main
+                            function onOffsetTextChanged()
+                            {
+                                if(offsetInput.text !== main.offsetText)
+                                    offsetInput.text = main.offsetText
+                            }
+                        }
                     }
                     PaginationInput
                     {
@@ -252,6 +271,15 @@ Item
                             main.limitText = text
                             main.limitValid = acceptableInput
                             main.updateChangedState()
+                        }
+                        Connections
+                        {
+                            target: main
+                            function onLimitTextChanged()
+                            {
+                                if(limitInput.text !== main.limitText)
+                                    limitInput.text = main.limitText
+                            }
                         }
                     }
                 }
@@ -269,7 +297,19 @@ Item
             {
                 anchors.fill: parent
                 spacing: 20
+
+                Text
+                {
+                    text: "VOLUME SETTING"
+                    font.family: ThaleahFat.fat
+                    font.pixelSize: 30
+                    color: "white"
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignTop
+                    Layout.topMargin: 20
+                }
+
                 Item{Layout.fillHeight: true}
+
                 RowLayout
                 {
                     Layout.alignment: Qt.AlignHCenter
@@ -283,7 +323,8 @@ Item
                     }
                     CustomSlider
                     {
-
+                        value: appController.elementsVolume
+                        onMoved: appController.setElementsVolume(value)
                     }
                 }
                 RowLayout
@@ -299,7 +340,8 @@ Item
                     }
                     CustomSlider
                     {
-
+                        value: appController.notificationVolume
+                        onMoved: appController.setNotificationVolume(value)
                     }
                 }
                 Item{Layout.fillHeight: true}
@@ -324,7 +366,7 @@ Item
             State
             {
                 name: "ApplyButtonStates"
-                when: main.isChanged && main.currentPage === 0
+                when:  main.isOpened && main.isChanged && main.currentPage === 0
                 PropertyChanges{target: applyCont; scale: 1.0; opacity: 1.0}
             }
         ]
@@ -378,9 +420,7 @@ Item
                 Component.onCompleted: CursorSetting.applyHoverCursor(applyArea)
                 onClicked:
                 {
-                    appController.savePaginationSettings(limitInput.text, offsetInput.text)
-                    main.initialOffset = offsetInput.text
-                    main.initialLimit = limitInput.text
+                    appController.savePaginationSettings(Number(main.limitText), Number(main.offsetText))
                     main.isChanged = false
                 }
             }

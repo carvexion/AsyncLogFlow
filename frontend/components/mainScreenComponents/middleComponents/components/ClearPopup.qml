@@ -122,7 +122,7 @@ Item
         {
             id: mainColumn
             anchors.fill: parent
-            spacing: 50
+            spacing: 30
 
             Row
             {

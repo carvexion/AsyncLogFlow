@@ -39,13 +39,13 @@ ApplicationWindow
     Component
     {
         id: splashScreenComponent
-        SplashScreen{onChangeScreen:screenTransition.start()}
+        SplashScreen{onChangeScreen: mainTransition.start()}
     }
 
     Component
     {
         id: mainScreenComponent
-        MainScreen {}
+        MainScreen {onBackClicked: splashTransition.start()}
     }
 
     width: Screen.width * 0.74
@@ -61,10 +61,16 @@ ApplicationWindow
     {
         id: stack
         anchors.fill: parent
-        initialItem: splashScreenComponent
+        initialItem: appController.showSplashOnce ? splashScreenComponent : mainScreenComponent
         focus: true
         pushEnter: Transition {}
         pushExit: Transition {}
+        Component.onCompleted:
+        {
+            if(appController.showSplashOnce)
+                appController.setShowSplashOnce()
+
+        }
     }
 
     Rectangle
@@ -78,7 +84,7 @@ ApplicationWindow
 
     SequentialAnimation
     {
-        id: screenTransition
+        id: mainTransition
 
         NumberAnimation
         {
@@ -91,6 +97,33 @@ ApplicationWindow
         }
 
         ScriptAction{script: stack.push(mainScreenComponent)}
+
+        NumberAnimation
+        {
+            target: fadeRect
+            property: "opacity"
+            from: 1
+            to: 0
+            duration: mainWindow.fadeDuration
+            easing.type: Easing.InCubic
+        }
+    }
+
+    SequentialAnimation
+    {
+        id: splashTransition
+
+        NumberAnimation
+        {
+            target: fadeRect
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: mainWindow.fadeDuration
+            easing.type: Easing.InOutQuad
+        }
+
+        ScriptAction{script: stack.push(splashScreenComponent)}
 
         NumberAnimation
         {

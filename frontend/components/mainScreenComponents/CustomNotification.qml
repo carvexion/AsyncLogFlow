@@ -102,13 +102,13 @@ Item
     {
         id: succesSound
         source: "qrc:/qt/qml/AsyncLogFlow/resources/sounds/notificationSounds/asyncflow_success.wav"
-        volume: 0.4
+        volume: appController.notificationVolume
     }
 
     SoundEffect
     {
         id: errorSound
         source: "qrc:/qt/qml/AsyncLogFlow/resources/sounds/notificationSounds/asyncflow_error.wav"
-        volume: 0.4
+        volume: appController.notificationVolume
     }
 }

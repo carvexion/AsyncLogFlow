@@ -6,6 +6,8 @@ Item
 {
     id: main
 
+    signal backClicked()
+
     Item
     {
         id: contentLayer
@@ -101,6 +103,7 @@ Item
         height: parent.height * 0.5
         anchors.centerIn: parent
         z: 3
+        onBackClicked: main.backClicked()
     }
 
     ParametersMenu

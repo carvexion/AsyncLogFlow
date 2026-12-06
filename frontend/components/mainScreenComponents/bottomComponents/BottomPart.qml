@@ -44,6 +44,7 @@ Item
             {
                 Layout.fillWidth: false
                 Layout.fillHeight: false
+                Layout.leftMargin: -6
                 spacing: 10
                 visible: appController.processing
                 Text

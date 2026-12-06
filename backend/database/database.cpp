@@ -7,7 +7,7 @@
 
 Database::Database(bool testMode, QObject *parent)
 
-   : QObject(parent)
+    : QObject(parent)
 {
     connectionName = testMode ? QUuid::createUuid().toString() : "main_connection";
 
@@ -16,10 +16,39 @@ Database::Database(bool testMode, QObject *parent)
     initDb();
 }
 
+
+void Database::ensureSourceColumn()
+{
+    QSqlQuery query(database);
+    if(!query.exec("PRAGMA table_info(AsyncDb)"))
+    {
+        qWarning() << "PRAGMA table_info failed: " << query.lastError().text();
+        return;
+    }
+
+    bool hasSource = false;
+    while(query.next())
+    {
+        if(query.value(1).toString() == QStringLiteral("source"))
+        {
+            hasSource = true;
+            break;
+        }
+    }
+
+    if(!hasSource)
+    {
+        QSqlQuery query(database);
+        if(!query.exec("ALTER TABLE AsyncDb ADD COLUMN source TEXT NOT NULL DEFAULT ''"))
+        {
+            qWarning() << "Failed to add source column: " << query.lastError().text();
+        }
+    }
+}
+
 void Database::createTable()
 {
     QSqlQuery query(database);
-
     if(!query.exec(
             "CREATE TABLE IF NOT EXISTS AsyncDb ("
             "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -43,8 +72,8 @@ void Database::createIndexes()
     QSqlQuery query(database);
 
     if(!query.exec(
-        "CREATE INDEX IF NOT EXISTS idx_timestamp "
-        "ON AsyncDb(timestamp) "
+            "CREATE INDEX IF NOT EXISTS idx_timestamp "
+            "ON AsyncDb(timestamp) "
             ))
     {
         qWarning() << query.lastError().text();
@@ -74,6 +103,7 @@ void Database::initDb()
     if(!openDatabase()) return;
 
     createTable();
+    ensureSourceColumn();
     createIndexes();
 }
 
@@ -111,10 +141,10 @@ bool Database::saveLog(const LogEntry &entry)
 {
     QSqlQuery query(database);
     if(!query.prepare(
-        "INSERT OR IGNORE INTO AsyncDb "
-        "(timestamp, source, level, message) "
-        "VALUES(:timestamp, :source, level, :message)"
-        ))
+            "INSERT OR IGNORE INTO AsyncDb "
+            "(timestamp, source, level, message) "
+            "VALUES(:timestamp, :source, :level, :message)"
+            ))
     {
         qWarning() << "Log add error: " << query.lastError().text();
         return false;
@@ -140,7 +170,7 @@ QVector<LogEntry> Database::loadLogs()
     QSqlQuery query(database);
 
     query.prepare(
-        "SELECT timestamp, level, message "
+        "SELECT timestamp, source, level, message "
         "FROM AsyncDb "
         "ORDER BY id DESC"
         );
@@ -170,7 +200,7 @@ QVector<LogEntry> Database::searchLogsByLevel(const QString &level)
     QVector<LogEntry> results;
 
     query.prepare(
-        "SELECT timestamp, level, message "
+        "SELECT timestamp, source, level, message "
         "FROM AsyncDb "
         "WHERE level = :level "
         "ORDER BY timestamp DESC"
@@ -199,7 +229,7 @@ QVector<LogEntry> Database::searchLogsByText(const QString &text)
     QVector<LogEntry> results;
 
     query.prepare(
-        "SELECT timestamp, level, message "
+        "SELECT timestamp, source, level, message "
         "FROM AsyncDb "
         "WHERE message LIKE :message "
         "ORDER BY timestamp DESC"
@@ -235,15 +265,15 @@ QVector<LogEntry> Database::loadLogsPage(int limit, int offset)
     }
 
     query.prepare(
-        "SELECT timestamp, level, message "
+        "SELECT timestamp, source, level, message "
         "FROM AsyncDb "
         "ORDER BY id DESC "
-        "LIMIT :limit "
-        "OFFSET :offset"
-    );
+        "LIMIT ? "
+        "OFFSET ?"
+        );
 
-    query.bindValue(":limit", limit);
-    query.bindValue(":offset", offset);
+    query.bindValue(0, limit);
+    query.bindValue(1, offset);
 
     if(!query.exec())
     {
@@ -280,19 +310,27 @@ bool Database::saveLogsBatch(const QVector<LogEntry> &logs)
 
     QSqlQuery query(database);
 
-    query.prepare(
-        "INSERT OR IGNORE INTO AsyncDb (timestamp, level, message) "
-        "VALUES (:timestamp, :level, :message)"
-    );
+    if(!query.prepare(
+        "INSERT OR IGNORE INTO AsyncDb (timestamp, source, level, message) "
+        "VALUES (?, ?, ?, ?)"
+            ))
+    {
+        qWarning() << "Prepare failed: " << query.lastError().text();
+        database.rollback();
+        return false;
+    }
 
     int actuallyInserted = 0;
 
     for(const LogEntry &entry : logs)
     {
-        query.bindValue(":timestamp", entry.timestamp.toString(Qt::ISODate));
-        query.bindValue(":source", entry.source);
-        query.bindValue(":level", entry.level);
-        query.bindValue(":message", entry.message);
+        const QString ts = entry.timestamp.isValid()
+            ? entry.timestamp.toString(Qt::ISODate)
+            : QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+        query.bindValue(0, ts);
+        query.bindValue(1, entry.source);
+        query.bindValue(2, entry.level);
+        query.bindValue(3, entry.message);
 
         if(!query.exec())
         {
@@ -307,7 +345,7 @@ bool Database::saveLogsBatch(const QVector<LogEntry> &logs)
 
     if(!database.commit())
     {
-        qWarning() << "Commit failed!";
+        qWarning() << "Commit failed: " << database.lastError().text();
         return false;
     }
 

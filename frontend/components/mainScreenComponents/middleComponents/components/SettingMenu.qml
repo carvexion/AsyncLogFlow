@@ -10,6 +10,7 @@ Item
 
     Component.onCompleted: CursorSetting.applyBaseCursor(main)
     property bool isOpened: false
+    signal backClicked()
 
     states: [
         State {
@@ -120,6 +121,7 @@ Item
         SettingList
         {
             anchors.fill: parent
+            onBackClicked: main.backClicked()
         }
     }
 }

@@ -15,6 +15,9 @@ AppController::AppController(QObject *parent)
     m_limitValue = QSettings().value("limitValue", 80).toInt();
     m_offsetValue = QSettings().value("offsetValue", 0).toInt();
     m_useNotificationSounds = QSettings().value("useNotificationSound", true).toBool();
+    m_elementsVolume = QSettings().value("elementsVolume", 0.4).toDouble();
+    m_notificationVolume = QSettings().value("notificationVolume", 0.4).toDouble();
+    m_showSplashOnce = QSettings().value("showSplashOnce", true).toBool();
 
     m_tick.setInterval(250);
     worker = new LogWorker();
@@ -516,4 +519,58 @@ qint64 AppController::parsedCount() const
 qint64 AppController::totalCount() const
 {
     return m_totalCount;
+}
+
+
+double AppController::elementsVolume() const
+{
+    return m_elementsVolume;
+}
+
+
+double AppController::notificationVolume() const
+{
+    return m_notificationVolume;
+}
+
+
+void AppController::setElementsVolume(double volume)
+{
+    if(qFuzzyCompare(m_elementsVolume, volume)) return;
+    volume = qBound(0.0, volume, 1.0);
+    m_elementsVolume = volume;
+    QSettings().setValue("elementsVolume", m_elementsVolume);
+    emit elementsVolumeChanged();
+}
+
+
+void AppController::setNotificationVolume(double volume)
+{
+    if(qFuzzyCompare(m_notificationVolume, volume)) return;
+    volume = qBound(0.0, volume, 1.0);
+    m_notificationVolume = volume;
+    QSettings().setValue("notificationVolume", m_notificationVolume);
+    emit notificationVolumeChanged();
+}
+
+
+void AppController::resetDefaultPath()
+{
+    m_defaultLogPath = "";
+    emit defaultLogPathChanged();
+}
+
+
+bool AppController::showSplashOnce() const
+{
+    return m_showSplashOnce;
+}
+
+
+void AppController::setShowSplashOnce()
+{
+    if(!m_showSplashOnce) return;
+    m_showSplashOnce = !m_showSplashOnce;
+    QSettings().setValue("showSplashOnce", m_showSplashOnce);
+    emit showSplashOnceChanged();
 }
