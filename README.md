@@ -1,5 +1,5 @@
 <p align="center">
-<img src="resources/icons/AppLogo.icns" width="200">
+<img src="resources/icons/AppLogo.png" width="200">
 </p>
 
 ![Qt](https://img.shields.io/badge/Qt-6.8.3-brightgreen)
