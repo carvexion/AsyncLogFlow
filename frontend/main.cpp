@@ -1,5 +1,6 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QIcon>
 #include "backend/controller/controller.h"
 #include <QSettings>
 #include <QQmlContext>
@@ -10,6 +11,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName("AsyncLogFlow");
     QCoreApplication::setApplicationName("AsyncLogFlow");
     QGuiApplication app(argc, argv);
+    app.setWindowIcon(QIcon("qrc:/qt/qml/AsyncLogFlow/resources/icons/AppLogo.png"));
     QQuickStyle::setStyle("Fusion");
     QQmlApplicationEngine engine;
     AppController controller;

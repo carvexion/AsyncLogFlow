@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Async Log Analyzer
+Exec=AsyncLogFlowApp
+Icon=asyncloglfow
+Categories=Utility

@@ -27,8 +27,6 @@ Item
             Layout.bottomMargin: 1
         }
 
-
-
         Row
         {
             spacing: 10
@@ -107,49 +105,30 @@ Item
             }
         }
 
-        Row
+        RowLayout
         {
+            Layout.fillWidth: true
             spacing: 10
+            z: 10
             Text
             {
                 text: "GO BACK TO THE SPLASH SCREEN "
                 color: "white"
                 font.family: ThaleahFat.fat
-                font.pixelSize: 25
-                anchors.verticalCenter: parent.verticalCenter
+                font.pixelSize: 22
+                Layout.alignment: Qt.AlignVCenter
             }
-            PixelSprite
-            {
-                id: pointer
-                firstPixelColor: "white"
-                pixelSize: 3
-                pattern:
-                [
-                    "000000100000",
-                    "000000100000",
-                    "000000100000",
-                    "000000100000",
-                    "000011111000",
-                    "000001110000",
-                    "000000100000"
-                ]
-                transform: Scale
-                {
-                    origin.x: pointer.width / 2
-                    origin.y: pointer.height / 2
-                    xScale:  1
-                    yScale: -1
-                }
-            }
+
+
             PixelFigure
             {
                 pixelSize: 2
                 pixelColor: "#8A2BE2"
-                width: 60
-                height: 40
+                Layout.preferredWidth: 60
+                Layout.preferredHeight: 40
                 fillEnabled: true
                 fillColor: "#8A2BE2"
-                scale: backArea.pressed ? 0.9 : backArea.containsMouse ? 1.15 : 1.0
+                scale: backArea.pressed ? 0.9 : backArea.containsMouse ? 1.05 : 1.0
                 Behavior on scale {NumberAnimation{ duration: backArea.pressed ? 100 : 150; easing.type: Easing.OutCubic}}
 
                 Text
@@ -159,6 +138,7 @@ Item
                     font.pixelSize: 22
                     color: "white"
                     anchors.centerIn: parent
+                    z: 1
                 }
 
                 MouseArea
@@ -168,11 +148,10 @@ Item
                     hoverEnabled: true
                     Component.onCompleted: CursorSetting.applyHoverCursor(backArea)
                     onClicked: main.backClicked()
+                    z: 2
                 }
             }
         }
-
-        Item{Layout.fillWidth: true}
 
 
         ColumnLayout
@@ -246,7 +225,7 @@ Item
                     pixelColor: "green"
                     fillEnabled: true
                     fillColor: "green"
-                    scale: saveArea.pressed ? 0.9 : saveArea.containsMouse ? 1.15 : 1.0
+                    scale: saveArea.pressed ? 0.9 : saveArea.containsMouse ? 1.05 : 1.0
                     Behavior on scale {NumberAnimation{ duration: saveArea.pressed ? 100 : 150; easing.type: Easing.OutCubic}}
 
                     Text
@@ -278,7 +257,7 @@ Item
                     pixelColor: "red"
                     fillEnabled: true
                     fillColor: "red"
-                    scale: resetArea.pressed ? 0.9 : resetArea.containsMouse ? 1.15 : 1.0
+                    scale: resetArea.pressed ? 0.9 : resetArea.containsMouse ? 1.05 : 1.0
                     Behavior on scale {NumberAnimation{ duration: resetArea.pressed ? 100 : 150; easing.type: Easing.OutCubic}}
 
 
@@ -304,5 +283,6 @@ Item
         }
     }
 }
+
 
 

@@ -39,7 +39,7 @@ ApplicationWindow
     Component
     {
         id: splashScreenComponent
-        SplashScreen{onChangeScreen: mainTransition.start()}
+        SplashScreen{enabled: fadeRect.opacity === 0; onChangeScreen: mainTransition.start()}
     }
 
     Component

@@ -26,7 +26,7 @@ Item
         {
             pixelSize: 2
 
-            firstPixelColor: "#4D4DFF"
+            firstPixelColor: "#483D8B"
             secondPixelColor: "#9999FF"
             thirdPixelColor: "#202080"
 

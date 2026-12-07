@@ -12,7 +12,7 @@ Item
     {
         id: contentLayer
         anchors.fill: parent
-        enabled: !parametersMenu.isOpened && !settingMenu.isOpened && !clearPopup.isOpened && !paginationSettings.isOpened
+        enabled: !(parametersMenu.isOpened && !settingMenu.isOpened && !clearPopup.isOpened && !paginationSettings.isOpened)
 
         AnimatedBackground
         {

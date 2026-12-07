@@ -116,6 +116,18 @@ set_source_files_properties(
     MACOSX_PACKAGE_LOCATION "Resources"
 )
 
+if(WIN32)
+    target_sources(AsyncLogFlowApp PRIVATE resources/icons/app.rc)
+endif()
+
+if(UNIX AND NOT APPLE)
+    install(FILES resources/icons/AppLogo.png
+        DESTINATION share/icons/hicolor/256x256/apps
+        RENAME asynclogflow.png)
+    install(FILES resources/AsyncLogFlow.desktop
+        DESTINATION share/applications)
+endif()
+
 target_include_directories(AsyncLogFlowApp
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/frontend/cursorSetting

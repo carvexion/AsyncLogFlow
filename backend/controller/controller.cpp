@@ -76,7 +76,20 @@ AppController::AppController(QObject *parent)
     connect(worker, &LogWorker::logsCount,
             this, [this](int total)
             {
-                updateTotalPages(total, m_pageSize);
+
+                if(m_usePagination && total > 0 && m_offsetValue >= total)
+                {
+                    const int badOffset = m_offsetValue;
+                    m_offsetValue = 0;
+                    QSettings().setValue("offsetValue", 0);
+                    emit paginationSettingsChanged();
+                    emit operationStatus(
+                    QString("Skip value %1 is more than logs (2%). Offset reset to 0.")
+                        .arg(badOffset).arg(total));
+                    loadLogsByPage();
+                return;
+                }
+                    updateTotalPages(total, m_pageSize);
             });
 
     connect(&m_model, &LogModel::operationStatus,
@@ -203,7 +216,7 @@ void AppController::clearDatabase()
 void AppController::loadLogsByPage()
 {
     m_pageSize = m_limitValue;
-    m_currentPage = m_offsetValue / m_pageSize + 1;
+    m_currentPage = 1;
     emit loadPageRequest(m_pageSize, m_offsetValue);
     emit currentPageChanged();
 }
