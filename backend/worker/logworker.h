@@ -1,13 +1,11 @@
 #pragma once
-
 #include <QObject>
 #include <QVector>
 #include <atomic>
+#include <parser/logentry.h>
 
 class LogProcessor;
 class Database;
-class LogEntry;
-
 
 class LogWorker : public QObject
 {
