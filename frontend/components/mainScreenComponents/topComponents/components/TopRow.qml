@@ -25,7 +25,7 @@ Item
             Layout.preferredWidth: 30
             Layout.preferredHeight: 30
             pixelSize: 1
-            pixelColor: "#0000CD"
+            pixelColor: "#8A2BE2"
 
             PixelSprite
             {
