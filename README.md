@@ -81,8 +81,7 @@ cd AsyncLogFlow
 mkdir build
 cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.3/<platform>
-cmake ..
-cmake --build .
+cmake --build . --config Release
 ```
 
 ---
