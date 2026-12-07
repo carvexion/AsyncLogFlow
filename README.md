@@ -6,6 +6,10 @@
 ![C++](https://img.shields.io/badge/C++-17-blue)
 ![SQLite](https://img.shields.io/badge/SQLite-3-lightgrey)
 ![QML](https://img.shields.io/badge/QML-purple)
+![CMake](https://img.shields.io/badge/CMake-build-blue)
+![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
+[![Build](https://github.com/carvexion/AsyncLogFlow/actions/workflows/build.yml/badge.svg)](https://github.com/carvexion/AsyncLogFlow/actions)
+[![Release](https://img.shields.io/github/v/release/carvexion/AsyncLogFlow)](https://github.com/carvexion/AsyncLogFlow/releases)
 
 # Async Log Analyzer
 Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for parsing, analyzing and managing log files from different sources.
@@ -24,10 +28,10 @@ Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for par
 ---
 
 ## Technologies
+- Qt 6.8.3
 - C++17
-- Qt 6
-- Qt Quick / QML
-- GLSL
+- QML / Qt Quick
+- GLSL (Qt Shader Tools)
 - SQLite
 - CMake
 - Qt Test
