@@ -51,10 +51,10 @@ AppController
 LogProcessor
       |
   --- | ---------
- |              |
-Database  ParserManager
-                |
-           All parsers
+ |               |
+Database   ParserManager
+                 |
+            All parsers
 ```
 
 ---
