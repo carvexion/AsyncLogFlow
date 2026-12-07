@@ -1,0 +1,24 @@
+timestamp,level,source,message
+2026-12-01T10:00:05,INFO,auth,User logged in (case 0)
+2026-12-01T10:00:10,INFO,db,Request completed (case 1)
+2026-12-01T10:00:15,WARNING,api,Disk usage above 80% (case 2)
+2026-12-01T10:00:20,INFO,cache,"Payload: {""id"": 5, ""name"": ""A, B""}"
+2026-12-01T10:00:25,ERROR,scheduler,Connection refused (case 4)
+2026-12-01T10:00:30,INFO,network,User logged in (case 5)
+2026-12-01T10:00:35,INFO,auth,"Special chars: <tag> & ""quote"" 'apos'"
+2026-12-01T10:00:15,WARNING,api,Disk usage above 80% (case 2)
+2026-12-01T10:00:40,WARNING,db,Token expires soon (case 7)
+2026-12-01T10:00:45,ERROR,api,Connection refused (case 8)
+2026-12-01T10:00:50,INFO,,Connection opened (case 9)
+2026-12-01T10:00:55,INFO,scheduler,User logged in (case 10)
+2026-12-01T10:01:00,INFO,network,Request completed (case 11)
+2026-12-01T10:01:05,WARNING,auth,Slow query detected (case 12)
+2026-12-01T10:01:10,INFO,db,Job started (case 13)
+2026-12-01T10:00:50,INFO,,Connection opened (case 9)
+2026-12-01T10:01:15,ERROR,api,Null reference in handler (case 14)
+2026-12-01T10:01:20,INFO,cache,User logged in (case 15)
+2026-12-01T10:01:25,INFO,scheduler,Request completed (case 16)
+2026-12-01T10:01:30,WARNING,network,Retrying request (case 17)
+
+2026-12-01T11:00:00,ERROR,db,"unclosed quote message
+not-a-date,INFO,api,Bad timestamp row

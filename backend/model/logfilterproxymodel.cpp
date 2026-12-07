@@ -34,13 +34,15 @@ bool LogFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& sou
     if(m_levelFilter != QLatin1StringView("ALL"))
     {
         const QString rowLevel = index.data(LogModel::LevelRole).toString();
-        if(m_levelFilter.compare(QLatin1StringView("WARNING"), Qt::CaseInsensitive) == 0)
+        const QString targetLevel = m_levelFilter.trimmed().toUpper();
+
+        if(targetLevel == QLatin1StringView("WARNING") || targetLevel == QLatin1StringView("WARN"))
         {
-            if(!rowLevel.startsWith(QLatin1StringView("WARN"), Qt::CaseInsensitive)) return false;
+            if(!rowLevel.startsWith(QLatin1StringView("WARN"))) return false;
         }
         else
         {
-            if(rowLevel.compare(m_levelFilter, Qt::CaseInsensitive) != 0) return false;
+            if(rowLevel != targetLevel) return false;
         }
     }
     const QRegularExpression regex = filterRegularExpression();

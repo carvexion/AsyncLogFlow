@@ -5,6 +5,8 @@
 
 class RegexLogParser : public   ILogParser
 {
+    Q_DISABLE_COPY(RegexLogParser)
+
 public:
     explicit RegexLogParser(QObject *parent = nullptr);
     QVector<LogEntry> parse(QIODevice &device) override;

@@ -6,6 +6,8 @@
 
 class XmlLogParser : public ILogParser
 {
+    Q_DISABLE_COPY(XmlLogParser)
+
 public:
     explicit XmlLogParser(QObject *parent = nullptr);
     QVector<LogEntry> parse(QIODevice& device) override;

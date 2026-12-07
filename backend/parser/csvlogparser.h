@@ -4,6 +4,8 @@
 
 class CsvLogParser : public ILogParser
 {
+    Q_DISABLE_COPY(CsvLogParser)
+
 public:
     explicit CsvLogParser(QObject *parent = nullptr);
     QVector<LogEntry> parse(QIODevice& device) override;

@@ -7,7 +7,7 @@
 AppController::AppController(QObject *parent)
     : QObject(parent)
 {
-    m_currentFormat = QSettings().value("currentFormat", "AUTO").toString();
+    m_currentFormat = QSettings().value("currentFormat", "AUTO DETECT").toString();
     m_defaultLogPath = QSettings().value("defaultLogPath").toString();
     m_useNotification = QSettings().value("useNotification", true).toBool();
     m_usePagination = QSettings().value("usePagination", false).toBool();
@@ -38,6 +38,7 @@ AppController::AppController(QObject *parent)
             [this](bool success)
             {
                 setProcessing(false);
+                updateFiltersFromLogs(m_model.logs());
                 emit processingFinished(success);
                 resetProgress();
     });
@@ -65,7 +66,9 @@ AppController::AppController(QObject *parent)
     connect(worker, &LogWorker::loadReady,
             this,[this](QVector<LogEntry> logs)
             {
-                updateFiltersFromLogs(logs);
+                m_model.setLogs(logs);
+                if(!m_processing)
+                    updateFiltersFromLogs(m_model.logs());
                 m_model.setLogs(logs);
             });
 

@@ -3,6 +3,8 @@
 #include <QDebug>
 #include <QSqlError>
 #include <QUuid>
+#include <QStandardPaths>
+#include <QDir>
 #include <QVector>
 
 Database::Database(bool testMode, QObject *parent)
@@ -10,9 +12,14 @@ Database::Database(bool testMode, QObject *parent)
     : QObject(parent)
 {
     connectionName = testMode ? QUuid::createUuid().toString() : "main_connection";
-
-    databaseName = testMode ? ":memory:" : "async_logs.db";
-
+    if(testMode)
+        databaseName = ":memory:";
+    else
+    {
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        QDir().mkpath(dir);
+        databaseName = dir + "/async_logs.db";
+    }
     initDb();
 }
 
@@ -311,8 +318,8 @@ bool Database::saveLogsBatch(const QVector<LogEntry> &logs)
     QSqlQuery query(database);
 
     if(!query.prepare(
-        "INSERT OR IGNORE INTO AsyncDb (timestamp, source, level, message) "
-        "VALUES (?, ?, ?, ?)"
+            "INSERT OR IGNORE INTO AsyncDb (timestamp, source, level, message) "
+            "VALUES (?, ?, ?, ?)"
             ))
     {
         qWarning() << "Prepare failed: " << query.lastError().text();
@@ -325,8 +332,8 @@ bool Database::saveLogsBatch(const QVector<LogEntry> &logs)
     for(const LogEntry &entry : logs)
     {
         const QString ts = entry.timestamp.isValid()
-            ? entry.timestamp.toString(Qt::ISODate)
-            : QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+        ? entry.timestamp.toString(Qt::ISODate)
+        : QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
         query.bindValue(0, ts);
         query.bindValue(1, entry.source);
         query.bindValue(2, entry.level);

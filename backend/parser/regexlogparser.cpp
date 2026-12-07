@@ -62,24 +62,24 @@ QVector<LogEntry> RegexLogParser::parse(QIODevice &device)
 LogEntry RegexLogParser::parseLine(QStringView line) const
 {
     LogEntry entry;
-    static const QRegularExpression regex (QStringLiteral(
-        R"(^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\s+(INFO|ERROR|WARNING)\s+(.+)$)"));
+    static const QRegularExpression regex (
+        QStringLiteral(
+            R"(^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\s+(?:(TRACE||DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL)\s+)?(.+)$)"),
+        QRegularExpression::CaseInsensitiveOption);
     QRegularExpressionMatch match = regex.matchView(line);
 
-    if(match.hasMatch())
-    {
-        const auto timestamp = match.capturedView(1);
-        const auto level = match.captured(2);
-        const auto message = match.captured(3);
+    if(!match.hasMatch()) return entry;
 
-        entry.timestamp = QDateTime::fromString(timestamp, Qt::ISODate);
-        entry.level = level;
-        entry.message = message;
-        entry.isValid =
-            entry.timestamp.isValid() &&
-            !entry.level.isEmpty() &&
-            !entry.message.isEmpty();
-    }
+    QString level = match.captured(2).toUpper();
+    if(level == QLatin1String("WARN"))
+        level = QStringLiteral("WARNING");
+    if(level.isEmpty())
+        level = QStringLiteral("undefined");
+
+    entry.timestamp = QDateTime::fromString(match.captured(1), Qt::ISODate);
+    entry.level = level;
+    entry.message = match.captured(3);
+    entry.isValid = entry.timestamp.isValid() && !entry.message.isEmpty();
     return entry;
 }
 

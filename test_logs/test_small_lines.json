@@ -1,0 +1,22 @@
+{"timestamp": "2026-12-01T10:00:05", "level": "INFO", "source": "auth", "message": "User logged in (case 0)"}
+{"timestamp": "2026-12-01T10:00:10", "level": "INFO", "source": "db", "message": "Request completed (case 1)"}
+{"timestamp": "2026-12-01T10:00:15", "level": "WARNING", "source": "api", "message": "Disk usage above 80% (case 2)"}
+{"timestamp": "2026-12-01T10:00:20", "level": "INFO", "source": "cache", "message": "Payload: {\"id\": 5, \"name\": \"A, B\"}"}
+{"timestamp": "2026-12-01T10:00:25", "level": "ERROR", "source": "scheduler", "message": "Connection refused (case 4)"}
+{"timestamp": "2026-12-01T10:00:30", "level": "INFO", "source": "network", "message": "User logged in (case 5)"}
+{"timestamp": "2026-12-01T10:00:35", "level": "INFO", "source": "auth", "message": "Special chars: <tag> & \"quote\" 'apos'"}
+{"timestamp": "2026-12-01T10:00:15", "level": "WARNING", "source": "api", "message": "Disk usage above 80% (case 2)"}
+{"timestamp": "2026-12-01T10:00:40", "level": "WARNING", "source": "db", "message": "Token expires soon (case 7)"}
+{"timestamp": "2026-12-01T10:00:45", "level": "ERROR", "source": "api", "message": "Connection refused (case 8)"}
+{"timestamp": "2026-12-01T10:00:50", "level": "INFO", "source": "", "message": "Connection opened (case 9)"}
+{"timestamp": "2026-12-01T10:00:55", "level": "INFO", "source": "scheduler", "message": "User logged in (case 10)"}
+{"timestamp": "2026-12-01T10:01:00", "level": "INFO", "source": "network", "message": "Request completed (case 11)"}
+{"timestamp": "2026-12-01T10:01:05", "level": "WARNING", "source": "auth", "message": "Slow query detected (case 12)"}
+{"timestamp": "2026-12-01T10:01:10", "level": "INFO", "source": "db", "message": "Job started (case 13)"}
+{"timestamp": "2026-12-01T10:00:50", "level": "INFO", "source": "", "message": "Connection opened (case 9)"}
+{"timestamp": "2026-12-01T10:01:15", "level": "ERROR", "source": "api", "message": "Null reference in handler (case 14)"}
+{"timestamp": "2026-12-01T10:01:20", "level": "INFO", "source": "cache", "message": "User logged in (case 15)"}
+{"timestamp": "2026-12-01T10:01:25", "level": "INFO", "source": "scheduler", "message": "Request completed (case 16)"}
+{"timestamp": "2026-12-01T10:01:30", "level": "WARNING", "source": "network", "message": "Retrying request (case 17)"}
+{"timestamp": "2026-12-01T11:00:01", "message": "no level here"}
+{"timestamp": "2026-12-01T11:00:02", "level": "INFO", "message": "truncated line

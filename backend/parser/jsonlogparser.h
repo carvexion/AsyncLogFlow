@@ -4,6 +4,8 @@
 
 class JsonLogParser : public ILogParser
 {
+    Q_DISABLE_COPY(JsonLogParser)
+
 public:
     explicit JsonLogParser(QObject *parent = nullptr);
     QVector<LogEntry> parse(QIODevice& device) override;

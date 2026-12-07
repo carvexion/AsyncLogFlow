@@ -17,9 +17,11 @@ Item
         title: "Select log file"
         nameFilters:
         [
+           "All supported (*.log *.json *.csv *.xml)",
            "Log files (*.log)",
            "JSON files (*.json)",
-           "CSV files (*.csv)"
+           "CSV files (*.csv)",
+           "XML files (*.xml)"
         ]
 
         fileMode: FileDialog.OpenFile

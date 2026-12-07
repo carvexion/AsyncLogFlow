@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<logs>
+  <log>
+    <timestamp>2026-12-01T10:00:05</timestamp>
+    <level>INFO</level>
+    <source>auth</source>
+    <message>User logged in (case 0)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:10</timestamp>
+    <level>INFO</level>
+    <source>db</source>
+    <message>Request completed (case 1)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:15</timestamp>
+    <level>WARNING</level>
+    <source>api</source>
+    <message>Disk usage above 80% (case 2)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:20</timestamp>
+    <level>INFO</level>
+    <source>cache</source>
+    <message>Payload: {"id": 5, "name": "A, B"}</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:25</timestamp>
+    <level>ERROR</level>
+    <source>scheduler</source>
+    <message>Connection refused (case 4)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:30</timestamp>
+    <level>INFO</level>
+    <source>network</source>
+    <message>User logged in (case 5)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:35</timestamp>
+    <level>INFO</level>
+    <source>auth</source>
+    <message>Special chars: &lt;tag&gt; &amp; "quote" 'apos'</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:15</timestamp>
+    <level>WARNING</level>
+    <source>api</source>
+    <message>Disk usage above 80% (case 2)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:40</timestamp>
+    <level>WARNING</level>
+    <source>db</source>
+    <message>Token expires soon (case 7)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:45</timestamp>
+    <level>ERROR</level>
+    <source>api</source>
+    <message>Connection refused (case 8)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:50</timestamp>
+    <level>INFO</level>
+    <source></source>
+    <message>Connection opened (case 9)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:55</timestamp>
+    <level>INFO</level>
+    <source>scheduler</source>
+    <message>User logged in (case 10)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:01:00</timestamp>
+    <level>INFO</level>
+    <source>network</source>
+    <message>Request completed (case 11)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:01:05</timestamp>
+    <level>WARNING</level>
+    <source>auth</source>
+    <message>Slow query detected (case 12)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:01:10</timestamp>
+    <level>INFO</level>
+    <source>db</source>
+    <message>Job started (case 13)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:00:50</timestamp>
+    <level>INFO</level>
+    <source></source>
+    <message>Connection opened (case 9)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:01:15</timestamp>
+    <level>ERROR</level>
+    <source>api</source>
+    <message>Null reference in handler (case 14)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:01:20</timestamp>
+    <level>INFO</level>
+    <source>cache</source>
+    <message>User logged in (case 15)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:01:25</timestamp>
+    <level>INFO</level>
+    <source>scheduler</source>
+    <message>Request completed (case 16)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T10:01:30</timestamp>
+    <level>WARNING</level>
+    <source>network</source>
+    <message>Retrying request (case 17)</message>
+  </log>
+  <log>
+    <timestamp>2026-12-01T11:00:01</timestamp>
+    <level>INFO</level>
+  </log>
+  <log>
+    <timestamp>not-a-date</timestamp>
+    <level>ERROR</level>
+    <message>bad timestamp</message>
+  </log>
+</logs>
