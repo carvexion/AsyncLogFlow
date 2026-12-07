@@ -1,5 +1,5 @@
 <p align="center">
-<img src="frontend/resources/icons AppLogo.png" width="200">
+<img src="frontend/resources/icons/AppLogo.png" width="200">
 </p>
 
 ![Qt](https://img.shields.io/badge/Qt-6.8.3-brightgreen)
@@ -17,15 +17,15 @@ Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for par
 ---
 
 ## Features
-- Parse CSV, LOG (regex- based), JSON, and XML files
-- SQLite database storage
-- Batch database insertion
-- Pagination
-- Search and filtering
+- Parse CSV, LOG (regex-based), JSON (array and one object per line) and XML files
+- Automatic format detection
+- SQLite storage with batch insertion; duplicate entries are skipped
+- Pagination with configurable limit and offset
+- Search by text and filter by level
 - CSV export
-- Multithreaded processing
-- Modern Qt Quick (QML) interface
-- Animated shader background
+- Multithreaded parsing with progress, counters and cancel
+- Settings: UI sounds, notifications, default log path
+- Pixel-art Qt Quick (QML) interface with custom cursors and animated shader background
   
 ---
 
@@ -80,6 +80,7 @@ git clone https://github.com/carvexion/AsyncLogFlow.git
 cd AsyncLogFlow
 mkdir build
 cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.3/<platform>
 cmake ..
 cmake --build .
 ```
@@ -89,10 +90,10 @@ cmake --build .
 ## Supported Log Format
 CSV example:
 ```csv
-timestamp,level,message
-2026-08-05T10:15:30,INFO,Application started
-2026-07-06T12:13:40,WARNING,File not found
-2026-09-08T06:14:50,ERROR,Database connection failed
+timestamp,source,level,message
+2026-08-05T10:15:30,api,INFO,Application started
+2026-07-06T12:13:40,system,WARNING,File not found
+2026-09-08T06:14:50,db,ERROR,Database connection failed
 ```
 
 LOG example
@@ -109,19 +110,11 @@ One JSON object per line:
 
 ```
 
-JSON example(multiple entries):
+JSON multiple entries:
 ```json
 [
-  {
-    "timestamp": "2026-08-05T10:15:30",
-    "level": "INFO",
-    "message": "Application started"
-  },
-  {
-    "timestamp": "2026-07-06T12:13:40",
-    "level": "WARNING",
-    "message": "File not found"
-  }
+{"timestamp": "2026-08-05T10:15:30", "level": "INFO", "message": "Application started"}
+{"timestamp": "2026-08-05T10:16:00", "level": "ERROR", "message": "Connection lost"}
 ]
 ```
 
@@ -143,11 +136,13 @@ XML example:
 ```
 
 ## Test data
-- `test_logs/test_logs.csv` - CSV parser
-- `test_logs/test_logs.log` - LOG parser
-- `test_logs/test_logs_array.json` - JSON parser
-- `test_logs/test_logs.xml` - XML parser
-- 
+## Test data
+The `test_logs/` folder contains sample files for every parser (small and large):
+- `test_small.csv`, `test_large.csv` - CSV parser
+- `test_small.log`, `test_large.log` - LOG parser
+- `test_small_array.json`, `test_small_lines.json` and large versions - JSON parser
+- `test_small.xml`, `test_large.xml` - XML parser
+  
 ---
 
 ## Project tests
