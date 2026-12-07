@@ -27,6 +27,7 @@ Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for par
 - C++17
 - Qt 6
 - Qt Quick / QML
+- GLSL
 - SQLite
 - CMake
 - Qt Test
@@ -42,7 +43,11 @@ AppController
       |
 LogProcessor
       |
-Database + Parsers
+  --- | ---------
+ |              |
+Database  ParserManager
+                |
+           All parsers
 ```
 ---
 
@@ -61,8 +66,8 @@ Database + Parsers
       
 ## Build
 ```bash
-git clone https://github.com/Zerocodist/AsyncLogAnalyzer.git
-cd AsyncLogAnalyzer
+git clone https://github.com/Zerocodist/AsyncLogFlow.git
+cd AsyncLogFlow
 mkdir build
 cd build
 cmake ..
