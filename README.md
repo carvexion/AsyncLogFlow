@@ -1,18 +1,19 @@
 <p align="center">
-<img src="frontend/image/logo copy.png" width="200">
+<img src="frontend/resources/icons AppLogo.png" width="200">
 </p>
 
 ![Qt](https://img.shields.io/badge/Qt-6.8.3-brightgreen)
 ![C++](https://img.shields.io/badge/C++-17-blue)
 ![SQLite](https://img.shields.io/badge/SQLite-3-lightgrey)
-![QML](https://img.shields.io/badge/QML-purple)
 ![CMake](https://img.shields.io/badge/CMake-build-blue)
+![QML](https://img.shields.io/badge/QML-purple)
 ![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 [![Build](https://github.com/carvexion/AsyncLogFlow/actions/workflows/build.yml/badge.svg)](https://github.com/carvexion/AsyncLogFlow/actions)
 [![Release](https://img.shields.io/github/v/release/carvexion/AsyncLogFlow)](https://github.com/carvexion/AsyncLogFlow/releases)
 
 # Async Log Analyzer
 Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for parsing, analyzing and managing log files from different sources.
+
 ---
 
 ## Features
@@ -25,6 +26,7 @@ Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for par
 - Multithreaded processing
 - Modern Qt Quick (QML) interface
 - Animated shader background
+  
 ---
 
 ## Technologies
@@ -35,6 +37,7 @@ Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for par
 - SQLite
 - CMake
 - Qt Test
+  
 ---
 
 ## Architecture
@@ -53,6 +56,7 @@ Database  ParserManager
                 |
            All parsers
 ```
+
 ---
 
 ## Screenshots
@@ -60,23 +64,26 @@ Database  ParserManager
 <p>
 <img src="assets/screenshots/splashScreen.png" width="500">   
 </p>
+
 ---
 
 ## Gif
 <p>
 <img src="assets/gif/demo.gif" width="600">
 </p>
+
 ---
       
 ## Build
 ```bash
-git clone https://github.com/Zerocodist/AsyncLogFlow.git
+git clone https://github.com/carvexion/AsyncLogFlow.git
 cd AsyncLogFlow
 mkdir build
 cd build
 cmake ..
 cmake --build .
 ```
+
 ---
 
 ## Supported Log Format
@@ -95,13 +102,11 @@ LOG example
 2026-09-08T06:14:50 ERROR Database connection failed
 ```
 
-JSON example(single entry):
+One JSON object per line:
 ```json
-{
-  "timestamp": "2026-08-05T10:15:30",
-  "level": "INFO",
-  "message": "Application started"
-}
+
+{"timestamp": "2026-08-05T10:15:30", "level": "INFO", "message": "Application started"}{"timestamp": "2026-08-05T10:16:00", "level": "ERROR", "message": "Connection lost"}
+
 ```
 
 JSON example(multiple entries):
@@ -142,6 +147,7 @@ XML example:
 - `test_logs/test_logs.log` - LOG parser
 - `test_logs/test_logs_array.json` - JSON parser
 - `test_logs/test_logs.xml` - XML parser
+- 
 ---
 
 ## Project tests
@@ -156,6 +162,7 @@ Planned:
 - Integration testing
 
 More tests will be added soon.
+
 ---
 
 ## Author
