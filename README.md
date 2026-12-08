@@ -41,7 +41,7 @@ Async Log Analyzer is a desktop application built with **Qt6  /  C++17** for par
 ---
 
 ## Architecture
-```
+```text
 Frontend (QML)
       |
 AppController
@@ -55,7 +55,7 @@ LogProcessor
 Database   ParserManager
                  |
             All parsers
-```
+```text
 
 ---
 
@@ -67,10 +67,10 @@ Database   ParserManager
 
 ---
 
-## Gif
-<p>
-<img src="assets/gif/App.gif" width="600">
-</p>
+## Demo
+
+https://github.com/user-attachments/assets/c22c2def-6dfd-4a2e-9a39-61b85b4bdad6
+
 
 ---
       
@@ -135,7 +135,6 @@ XML example:
 ```
 
 ## Test data
-## Test data
 The `test_logs/` folder contains sample files for every parser (small and large):
 - `test_small.csv`, `test_large.csv` - CSV parser
 - `test_small.log`, `test_large.log` - LOG parser
@@ -145,7 +144,7 @@ The `test_logs/` folder contains sample files for every parser (small and large)
 ---
 
 ## Project tests
-This directory contains project rests.
+This directory contains project tests.
 
 Currently, testing functionality is under development and will be expanded in future updates.
 
