@@ -68,9 +68,9 @@ Database   ParserManager
 ---
 
 ## Gif
-<p>
-<img src="assets/gif/App.mp4" width="600">
-</p>
+
+https://github.com/user-attachments/assets/c22c2def-6dfd-4a2e-9a39-61b85b4bdad6
+
 
 ---
       
