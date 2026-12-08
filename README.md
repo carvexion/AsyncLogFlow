@@ -69,7 +69,7 @@ Database   ParserManager
 
 ## Gif
 <p>
-<img src="assets/gif/App.gif" width="600">
+<img src="assets/gif/App.mp4" width="600">
 </p>
 
 ---
