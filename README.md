@@ -62,7 +62,7 @@ Database   ParserManager
 ## Screenshots
 ### Splash Screen
 <p>
-<img src="assets/screenshots/SplashScreen.png" width="500">   
+<img src="assets/screenshots/SplashScreen.png" width="500">  <imgsrc="assets/screenshots/MainScreen.png" width="500">
 </p>
 
 ---
