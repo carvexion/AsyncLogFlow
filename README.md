@@ -67,7 +67,7 @@ Database   ParserManager
 
 ---
 
-## Gif
+## Demo
 
 https://github.com/user-attachments/assets/c22c2def-6dfd-4a2e-9a39-61b85b4bdad6
 
@@ -134,7 +134,6 @@ XML example:
 </logs>
 ```
 
-## Test data
 ## Test data
 The `test_logs/` folder contains sample files for every parser (small and large):
 - `test_small.csv`, `test_large.csv` - CSV parser
