@@ -17,11 +17,15 @@ LogEntry XmlLogParser::parseElement(QXmlStreamReader &xml) const
             continue;
         if(xml.name() == QLatin1StringView("timestamp"))
             entry.timestamp = QDateTime::fromString(xml.readElementText(),Qt::ISODate);
+        if(xml.name() == QLatin1StringView("source"))
+            entry.source = xml.readElementText();
         else if(xml.name() == QLatin1StringView("level"))
             entry.level = xml.readElementText();
         else if(xml.name() == QLatin1StringView("message"))
             entry.message = xml.readElementText();
     }
+    if(entry.source.isEmpty())
+        entry.source = "undefined";
     entry.isValid = entry.timestamp.isValid() && !entry.level.isEmpty() && !entry.message.isEmpty();
     return entry;
 }

@@ -64,24 +64,28 @@ LogEntry RegexLogParser::parseLine(QStringView line) const
     LogEntry entry;
     static const QRegularExpression regex (
         QStringLiteral(
-            R"(^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\s+(?:(TRACE||DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL)\s+)?(.+)$)"),
+            R"(^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})\s+(?:(\S+)\s+)?(TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL)\s+(.+)$)"),
         QRegularExpression::CaseInsensitiveOption);
     QRegularExpressionMatch match = regex.matchView(line);
 
     if(!match.hasMatch()) return entry;
 
-    QString level = match.captured(2).toUpper();
+    QString source = match.captured(2);
+    if(source.isEmpty())
+        source = QStringLiteral("undefined");
+
+    QString level = match.captured(3).toUpper();
     if(level == QLatin1String("WARN"))
         level = QStringLiteral("WARNING");
-    if(level.isEmpty())
-        level = QStringLiteral("undefined");
 
     entry.timestamp = QDateTime::fromString(match.captured(1), Qt::ISODate);
+    entry.source = source;
     entry.level = level;
-    entry.message = match.captured(3);
+    entry.message = match.captured(4);
     entry.isValid = entry.timestamp.isValid() && !entry.message.isEmpty();
     return entry;
 }
+
 
 QString RegexLogParser::name() const
 {

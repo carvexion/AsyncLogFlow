@@ -133,8 +133,8 @@ target_include_directories(AsyncLogFlowApp
         ${CMAKE_CURRENT_SOURCE_DIR}/frontend/cursorSetting
 )
 
-#enable_testing()
-#add_subdirectory(test)
+enable_testing()
+add_subdirectory(test)
 
 
 set_target_properties(AsyncLogFlowApp PROPERTIES

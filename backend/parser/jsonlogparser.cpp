@@ -75,19 +75,29 @@ QVector<LogEntry> JsonLogParser::parse(QIODevice& device)
                 return {};
             }
             qsizetype total = array.size();
+            qint64 parsed = 0;
             qsizetype current = 0;
             int lastProgress = -1;
             results.reserve(array.size());
+            emit counts(0, total);
+
 
             for(const QJsonValue& value : std::as_const(array))
             {
+                if(isCancelled()) break;
                 if(value.isObject())
                 {
                     auto entry = parseLine(value.toObject());
                     if(entry.isValid)
+                    {
                         results.append(std::move(entry));
+                        if(++parsed % 500 == 0)
+                            emit counts(parsed, total);
+                    }
                 }
+
                 current++;
+
                 int valueProgress = (static_cast<qint64>(current) * 100) / total;
                 if(valueProgress != lastProgress)
                 {
@@ -95,14 +105,22 @@ QVector<LogEntry> JsonLogParser::parse(QIODevice& device)
                     emit progress(valueProgress);
                 }
             }
-            if(lastProgress < 100)
+            if(!isCancelled() && lastProgress < 100)
                 emit progress(100);
+            emit counts(results.size(), results.size());
         }
         return results;
     }
 
     else if(firstChar == '{')
     {
+        const qint64 totalEntries = countLines(device);
+        if(!device.isSequential())
+            device.seek(0);
+
+        qint64 parsed = 0;
+        emit counts(0, totalEntries);
+
         QTextStream in(&device);
         QString rawLine;
         QJsonParseError error;
@@ -111,19 +129,27 @@ QVector<LogEntry> JsonLogParser::parse(QIODevice& device)
 
         while(in.readLineInto(&rawLine))
         {
+            if(isCancelled()) break;
+
             QStringView trimmed = QStringView(rawLine).trimmed();
             if(trimmed.isEmpty())
                 continue;
+
             const QByteArray data = trimmed.toUtf8();
             QJsonDocument document = QJsonDocument::fromJson(data, &error);
             if(error.error == QJsonParseError::NoError && document.isObject())
             {
                 auto entry = parseLine(document.object());
                 if(entry.isValid)
+                {
                     results.append(std::move(entry));
+                    if(++parsed % 500 == 0)
+                        emit counts(parsed, totalEntries);
+                }
             }
             else
                 qWarning() << "Error when parse json file: " << error.errorString();
+
             if(totalBytes > 0)
             {
                 int value = static_cast<int>((device.pos() * 100) / totalBytes);
@@ -134,13 +160,15 @@ QVector<LogEntry> JsonLogParser::parse(QIODevice& device)
                 }
             }
         }
-        if(lastProgress < 100)
+        if(!isCancelled() && lastProgress < 100)
             emit progress(100);
+        emit counts(results.size(), results.size());
         return results;
     }
     qWarning() << "Unsupported JSON start character: " << firstChar;
     return {};
 }
+
 
 LogEntry JsonLogParser::parseLine(const QJsonObject &object) const
 {
@@ -148,16 +176,20 @@ LogEntry JsonLogParser::parseLine(const QJsonObject &object) const
     if(!isValidObject(object))
         return entry;
     entry.timestamp = QDateTime::fromString( object.value(QStringLiteral("timestamp")).toString(), Qt::ISODate);
+    const QString source = object.value(QStringLiteral("source")).toString();
+    entry.source = source.isEmpty() ? QStringLiteral("undefined") : source;
     entry.level = object.value(QStringLiteral("level")).toString();
     entry.message = object.value(QStringLiteral("message")).toString();
     entry.isValid = entry.timestamp.isValid() && !entry.level.isEmpty() && !entry.message.isEmpty();
     return entry;
 }
 
+
 QString JsonLogParser::name() const
 {
     return QStringLiteral("JSON");
 }
+
 
 QString JsonLogParser::extension() const
 {

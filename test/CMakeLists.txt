@@ -1,16 +1,17 @@
 find_package(Qt6 REQUIRED COMPONENTS Test)
 
-file(GLOB_RECURSE TESTS_FILES
-    CONFIGURE_DEPENDS
-    RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/"
-    "*.h" "*.cpp"
+set(TEST_NAMES
+    jsonParserTest
+    csvLogParserTest
+    databaseTest
 )
 
-qt_add_executable(AsyncLogFlowTest ${TESTS_FILES})
+foreach(TEST_NAME ${TEST_NAMES})
+    qt_add_executable(${TEST_NAME} ${TEST_NAME}.cpp)
+    target_link_libraries(${TEST_NAME} PRIVATE
+        AsyncLogFlowCore
+        Qt6::Test
+    )
+    add_test(NAME ${TEST_NAME} COMMAND ${TEST_NAME})
+endforeach()
 
-target_link_libraries(AsyncLogFlowTest PRIVATE
-    AsyncLogFlowCore
-    Qt6::Test
-)
-
-add_test(NAME AsyncLogFlowTest COMMAND AsyncLogFlowTest)
