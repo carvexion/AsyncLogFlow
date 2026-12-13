@@ -23,9 +23,6 @@ Item
             anchors.centerIn: parent
             pixelSize: 2
             firstPixelColor: "#00FF00"
-            visible: true
-            opacity: 1
-            scale: 1
             pattern:
             [
                 "000000001",
@@ -37,33 +34,11 @@ Item
                 "000000000"
             ]
 
-            states: [
-                State {
-                    name: "enabled"
-                    when: !main.checked
+            opacity: main.checked ? 1 : 0
+            scale: main.checked ? 1 : 0.8
 
-                    PropertyChanges {
-                        target: enableIcon
-                        opacity: 0
-                        visible: false
-                        scale: 0.8
-                    }
-                }
-            ]
-
-            transitions: [
-                Transition {
-                    from: "*"; to: "*"
-                    ParallelAnimation {
-                        NumberAnimation {
-                            properties: "opacity,scale"
-                            duration: 150
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                }
-
-            ]
+            Behavior on opacity{NumberAnimation{duration: 150; easing.type: Easing.OutCubic}}
+            Behavior on scale{NumberAnimation{duration: 150; easing.type: Easing.OutCubic}}
         }
 
 

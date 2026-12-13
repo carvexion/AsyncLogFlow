@@ -102,7 +102,7 @@ Item
         width: parent.width * 0.5
         height: parent.height * 0.5
         anchors.centerIn: parent
-        z: 3
+        z: 999
         onBackClicked: main.backClicked()
     }
 
@@ -112,14 +112,14 @@ Item
         width: parent.width * 0.5
         height: parent.height * 0.5
         anchors.centerIn: parent
-        z: 3
+        z: 99
     }
 
     ClearPopup
     {
         id: clearPopup
         anchors.centerIn: parent
-        z: 3
+        z: 99
     }
 
     PaginationSetting
@@ -128,7 +128,7 @@ Item
         width: parent.width * 0.5
         height: parent.height * 0.5
         anchors.centerIn: parent
-        z: 3
+        z: 99
     }
 
     Connections

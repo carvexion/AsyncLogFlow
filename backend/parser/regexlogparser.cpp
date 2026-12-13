@@ -25,6 +25,13 @@ QVector<LogEntry> RegexLogParser::parse(QIODevice &device)
 
     QVector<LogEntry> results;
     qint64 totalBytes = device.size();
+
+    const qint64 totalEntries = countLines(device);
+    if(!device.isSequential())
+        device.seek(0);
+    qint64 parsed = 0;
+    emit counts(0, totalEntries);
+
     QTextStream in(&device);
     QString rawLine;
     int lastProgress = -1;
@@ -32,17 +39,21 @@ QVector<LogEntry> RegexLogParser::parse(QIODevice &device)
 
     while(in.readLineInto(&rawLine))
     {
+        if(isCancelled()) break;
+
         QStringView line = QStringView(rawLine).trimmed();
         if(!line.isEmpty())
         {
             LogEntry entry = parseLine(line);
             if(entry.isValid)
+            {
                 results.append(std::move(entry));
+                if(++parsed % 500 == 0)
+                    emit counts(parsed, totalEntries);
+            }
         }
         else if(line.isEmpty())
-        {
             qWarning() << "byte offset: " << device.pos() << ", is empty.\n";
-        }
 
         if(totalBytes > 0)
         {
@@ -55,7 +66,10 @@ QVector<LogEntry> RegexLogParser::parse(QIODevice &device)
         }
     }
 
-    if(lastProgress < 100) emit progress(100);
+    if(!isCancelled() && lastProgress < 100)
+        emit progress(100);
+    emit counts(results.size(), results.size());
+
     return results;
 }
 

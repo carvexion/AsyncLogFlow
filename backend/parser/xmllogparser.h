@@ -13,6 +13,7 @@ public:
     QVector<LogEntry> parse(QIODevice& device) override;
     QString name() const override;
     QString extension() const override;
+    qint64 countLogs(QIODevice &device) const;
 
 private:
     LogEntry parseElement(QXmlStreamReader &xml) const;

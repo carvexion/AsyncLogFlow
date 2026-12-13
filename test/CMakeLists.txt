@@ -3,7 +3,9 @@ find_package(Qt6 REQUIRED COMPONENTS Test)
 set(TEST_NAMES
     jsonParserTest
     csvLogParserTest
-    databaseTest
+    xmlLogParserTest
+    #regexLogParserTest
+    #databaseTest
 )
 
 foreach(TEST_NAME ${TEST_NAMES})

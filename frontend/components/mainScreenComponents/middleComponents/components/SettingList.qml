@@ -105,11 +105,13 @@ Item
             }
         }
 
+
         RowLayout
         {
             Layout.fillWidth: true
             spacing: 10
             z: 10
+
             Text
             {
                 text: "GO BACK TO THE SPLASH SCREEN "
@@ -130,6 +132,8 @@ Item
                 fillColor: "#8A2BE2"
                 scale: backArea.pressed ? 0.9 : backArea.containsMouse ? 1.05 : 1.0
                 Behavior on scale {NumberAnimation{ duration: backArea.pressed ? 100 : 150; easing.type: Easing.OutCubic}}
+
+
 
                 Text
                 {
@@ -152,7 +156,6 @@ Item
                 }
             }
         }
-
 
         ColumnLayout
         {
@@ -195,6 +198,7 @@ Item
                 TextField
                 {
                     id: textField
+                    hoverEnabled: false
                     Layout.fillWidth: true
                     Layout.preferredHeight: 40
                     leftPadding: 5
