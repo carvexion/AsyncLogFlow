@@ -4,7 +4,7 @@ set(TEST_NAMES
     jsonParserTest
     csvLogParserTest
     xmlLogParserTest
-    #regexLogParserTest
+    regexLogParserTest
     #databaseTest
 )
 
